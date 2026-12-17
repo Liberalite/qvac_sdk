@@ -1,6 +1,6 @@
 // The typed calls added to reach every contract method: each against a
-// scripted worker. Payloads follow what @qvac/sdk 0.26.0 sends (its dist),
-// replies follow contract/0.26.0/schema.json.
+// scripted worker. Payloads follow what @qvac/sdk 0.27.0 sends (its dist),
+// replies follow contract/0.27.0/schema.json.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -198,35 +198,29 @@ void main() {
           'type': 'choice',
           'choice': 'happy',
           'confidence': 0.9,
-          'answerConfidence': 0.8,
-          'action': {'actProbability': 0.7},
           'probabilities': {'happy': 0.9, 'sad': 0.1},
         },
-        'urgent': {
-          'type': 'noul',
-          'noul': 0.2,
-          'confidence': 0.6,
-          'answerConfidence': 0.5,
-          'action': {'actProbability': 0.4},
+        'level': {
+          'type': 'score',
+          'score': 1.4,
+          'legend': {'0': 'calm', '1': 'busy', '2': 'urgent'},
+          'probabilities': {'0': 0.1, '1': 0.4, '2': 0.5},
+          'confidence': 0.5,
         },
+        'urgent': {'type': 'noul', 'noul': 0.2},
       },
-      'usage': {
-        'inputTokens': 30,
-        'outputTokens': 2,
-        'stateTokens': 12,
-        'stateTokensDropped': 0,
-        'truncated': false,
-        'truncatedQuestions': <String>[],
-      },
+      'usage': {'inputTokens': 30, 'outputTokens': 2},
     };
 
+    // The 0.27.0 shapes: choice criteria map each key to its meaning, and
+    // instructions are optional (a few models have a default).
     final questions = {
-      'mood': DecisionQuestion.choice(instructions: 'How does the writer feel?', criteria: ['happy', 'sad']),
-      'urgent': DecisionQuestion.noul(
-        instructions: 'Is it urgent?',
-        whenTrue: 'needs an answer today',
-        labels: (trueLabel: 'urgent', falseLabel: 'can wait'),
+      'mood': DecisionQuestion.choice(
+        instructions: 'How does the writer feel?',
+        criteria: {'happy': 'Glad or pleased', 'sad': 'Down or upset'},
       ),
+      'level': DecisionQuestion.score(criteria: const ['calm', 'busy', 'urgent']),
+      'urgent': DecisionQuestion.noul(instructions: 'Is it urgent?', whenTrue: 'needs an answer today'),
     };
 
     test('one state: sends the questions, answers come back typed', () async {
@@ -236,27 +230,46 @@ void main() {
       expect(sent['state'], 'Great news!');
       expect(sent.containsKey('states'), isFalse);
       expect(sent['requestId'], matches(RegExp(_uuid)));
+      expect(sent.containsKey('files'), isFalse);
       expect(sent['questions'], {
         'mood': {
           'type': 'choice',
           'instructions': 'How does the writer feel?',
-          'criteria': ['happy', 'sad'],
+          'criteria': {'happy': 'Glad or pleased', 'sad': 'Down or upset'},
+        },
+        'level': {
+          'type': 'score',
+          'criteria': ['calm', 'busy', 'urgent'],
         },
         'urgent': {
           'type': 'noul',
           'instructions': 'Is it urgent?',
           'criteria': {'true': 'needs an answer today'},
-          'labels': {'true': 'urgent', 'false': 'can wait'},
         },
       });
       final r = results.single;
       expect(r.model, 'laya-421m');
       expect(r.answers['mood']!.choice, 'happy');
+      expect(r.answers['mood']!.confidence, 0.9);
       expect(r.answers['mood']!.probabilities['sad'], 0.1);
-      expect(r.answers['mood']!.actProbability, 0.7);
+      expect(r.answers['level']!.score, 1.4);
+      expect(r.answers['level']!.legend['2'], 'urgent');
       expect(r.answers['urgent']!.noul, 0.2);
+      expect(r.answers['urgent']!.confidence, isNull);
       expect(r.usage.inputTokens, 30);
-      expect(r.usage.truncated, isFalse);
+      expect(r.usage.outputTokens, 2);
+    });
+
+    test('files go with every state as data URLs; anything else is refused before sending', () async {
+      final t = ScriptedTransport(reply: (_) => {'type': 'decide', 'result': answer()});
+      const png = 'data:image/png;base64,iVBORw0KGgo=';
+      await QvacClient(t).decide(modelId: 'd1', questions: questions, state: 'What does it show?', files: [png]);
+      expect(t.sent.single['files'], [png]);
+      expect(
+        () => QvacClient(t).decide(modelId: 'd1', questions: questions, state: 'x', files: ['/tmp/a.png']),
+        throwsArgumentError,
+      );
+      expect(t.sent, hasLength(1));
     });
 
     test('a batch returns one result per state, in order', () async {

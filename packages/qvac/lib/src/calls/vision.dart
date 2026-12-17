@@ -7,7 +7,7 @@ import '../generated/api.g.dart';
 import '../run.dart';
 import 'common.dart';
 
-/// Image, video and world calls of `@qvac/sdk` 0.26.0 beyond `ocr` and
+/// Image, video and world calls of `@qvac/sdk` 0.27.0 beyond `ocr` and
 /// `diffusion`: `classify`, `estimateDisparity`, `upscale`, `video`,
 /// `worldCreateScene` and `worldStep`.
 mixin QvacVisionCalls {

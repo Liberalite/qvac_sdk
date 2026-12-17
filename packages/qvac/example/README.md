@@ -18,6 +18,7 @@ Each file runs one capability against the QVAC worker on this computer. Set up o
 | [qvac_server_chat.dart](qvac_server_chat.dart) | Chat through a `qvac serve --openai` server the app chose |
 | [qvac_tools.dart](qvac_tools.dart) | Tools run by the worker (`completionOrchestrate`), token counts, batches, plugin handlers, a named cache |
 | [qvac_runtime.dart](qvac_runtime.dart) | No model: system resources, capabilities, the log, pause and resume, a session, the model store, compute sharing |
+| [qvac_share_runtime.dart](qvac_share_runtime.dart) | Two programs, one worker: a one-time pass (`mintSessionToken`), `connectSession` from a second process, readiness and each session's use (macOS, Linux) |
 | [qvac_decide_rerank.dart](qvac_decide_rerank.dart) | Typed decisions about a text (`decide`), and ranking documents (`rerank`, with a local reranker) |
 | [qvac_vision.dart](qvac_vision.dart) | Classify a picture, upscale it, or depth from a stereo pair |
 | [qvac_video_world.dart](qvac_video_world.dart) | A video from a prompt, and a world to walk from one picture (large models) |

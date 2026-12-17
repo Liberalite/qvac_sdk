@@ -20,7 +20,7 @@ class QvacMusicController extends QvacFeatureController {
   @override
   String get onDeviceOnly => 'Music';
 
-  /// The four files of ACE-Step 1.5 Turbo in the 0.26.0 registry, with the
+  /// The four files of ACE-Step 1.5 Turbo in the 0.27.0 registry, with the
   /// `modelConfig` key each one goes under.
   static final Map<String, QvacModel> aceStep = {
     'textEncModelSrc': QvacModels.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0,

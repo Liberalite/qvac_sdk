@@ -1,6 +1,7 @@
-// Builds QVAC's iOS runtime for qvac_sdk's iOS build. Tether ships no
-// iOS archive (its GitHub release has Android, JVM and Python ones), so this
-// builds the worker the way QVAC's own Expo plugin does, with the same
+// Builds QVAC's iOS runtime for qvac_sdk's iOS build. Up to 0.26.0 Tether
+// shipped no iOS archive; 0.27.0's release adds QvacWorker*.xcframework for
+// its new Swift client, which this build does not use yet. It builds the
+// worker the way QVAC's own Expo plugin does, with the same
 // pinned tools: npm installs @qvac/sdk and Tether's iOS add-on packages, and
 // bare-stow (the SDK's bundler) writes a Swift package with Bare Kit, the
 // worker bundle, every native add-on as an xcframework, and the harness that
@@ -25,14 +26,16 @@ const iosHosts = ['ios-arm64', 'ios-arm64-simulator', 'ios-x64-simulator'];
 /// Held exactly, as the Android build holds Bare Kit: the newest releases
 /// published before QVAC 0.26.0 (2026-12-05). bare-stow asks for 2.6.0 and
 /// 0.2.1 or newer; QVAC's bundle check found Bare 1.40.0 in bare-kit-swift
-/// 2.6.0 and all add-ons built for it.
+/// 2.6.0 and all add-ons built for it. Tether's own 0.27.0 Swift package
+/// asks for bare-kit-swift 2.6.0 and bare-stow-host-swift 0.2.2 or newer.
 const heldSwiftPackages = {'bare-kit-swift': '2.6.0', 'bare-stow-host-swift': '0.2.2'};
 
 const _completion = '@qvac/sdk/llamacpp-completion/plugin';
 const _embedding = '@qvac/sdk/llamacpp-embedding/plugin';
 
 /// Capabilities and plugins per profile, as `qvac/profile.json` in Tether's
-/// `qvac-sdk-android-llm` and `qvac-sdk-android` (aio) 0.26.0 archives.
+/// `qvac-sdk-android-llm` and `qvac-sdk-android` (aio) 0.26.0 archives;
+/// Tether's profile list (`QvacRuntimeProfile.kt`) is the same in 0.27.0.
 const profiles = <String, ({List<String> capabilities, List<String> plugins})>{
   'llm': (capabilities: ['EMBEDDINGS', 'LLM'], plugins: [_completion, _embedding]),
   'aio': (

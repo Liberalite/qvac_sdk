@@ -4,7 +4,7 @@ import 'dart:io';
 import '../errors.dart';
 
 /// The QVAC SDK version this package's protocol and contract were built from.
-const String supportedSdkVersion = '0.26.0';
+const String supportedSdkVersion = '0.27.0';
 
 /// Where the QVAC worker lives on this machine. Either an installed
 /// `@qvac/sdk` with its `node_modules` (a developer's machine), or a

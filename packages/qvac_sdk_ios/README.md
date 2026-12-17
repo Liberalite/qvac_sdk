@@ -14,4 +14,4 @@ Tether ships no iOS archive, so the worker is built once per Mac with QVAC's own
 dart run qvac:install_ios_runtime llm   # or aio
 ```
 
-It lands in `~/.qvac_sdk/ios/0.26.0` (`QVAC_IOS_WORKER` points elsewhere). The plugin needs Flutter's Swift Package Manager support, on by default. Details: [docs/SUPPORT.md](https://github.com/Liberalite/qvac_sdk/blob/main/docs/SUPPORT.md#ios). The repository: [github.com/Liberalite/qvac_sdk](https://github.com/Liberalite/qvac_sdk).
+It lands in `~/.qvac_sdk/ios/0.27.0` (`QVAC_IOS_WORKER` points elsewhere). The plugin needs Flutter's Swift Package Manager support, on by default. Details: [docs/SUPPORT.md](https://github.com/Liberalite/qvac_sdk/blob/main/docs/SUPPORT.md#ios). The repository: [github.com/Liberalite/qvac_sdk](https://github.com/Liberalite/qvac_sdk).

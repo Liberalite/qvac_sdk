@@ -2,7 +2,7 @@
 # Regenerates contract/<version>/ from a pinned @qvac/sdk, the same files the
 # official Python and Kotlin clients are generated from.
 #
-#   tool/export_contract.sh 0.26.0
+#   tool/export_contract.sh 0.27.0
 #
 # Needs Node.js >= 22.21 and npm. Works in a throwaway folder; install scripts
 # are skipped. The SDK's exporter imports prettier, so it is installed too.
@@ -23,5 +23,9 @@ mkdir -p "$out"
 for f in manifest schema models error-codes numeric-constants model-type-maps legacy-keys; do
   cp "node_modules/@qvac/sdk/dist/contract/$f.json" "$out/"
 done
+# Written from 0.27.0 on: the ids of the worker's log streams.
+if [ -f node_modules/@qvac/sdk/dist/contract/log-ids.json ]; then
+  cp node_modules/@qvac/sdk/dist/contract/log-ids.json "$out/"
+fi
 (cd "$out" && shasum -a 256 ./*.json | sed 's#  \./#  #' > SHA256SUMS)
 echo "wrote $out"

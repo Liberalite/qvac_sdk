@@ -1,6 +1,6 @@
 # Architecture
 
-How `qvac_sdk` reaches a QVAC worker, layer by layer, and why each choice was made. Facts about QVAC come from its 0.26.0 source and docs, listed in [SCAN.md](SCAN.md).
+How `qvac_sdk` reaches a QVAC worker, layer by layer, and why each choice was made. Facts about QVAC come from its 0.26.0 source and docs, listed in [SCAN.md](SCAN.md), and from its 0.27.0 release, checked on 2026-12-17 ([CHANGELOG](../CHANGELOG.md)).
 
 ## 1. What QVAC is underneath
 
@@ -19,14 +19,14 @@ Every QVAC client, whether JS/TS, Python or Kotlin, drives one **worker**: a Jav
              Engines: llama.cpp, whisper.cpp, sd.cpp, ONNX
 ```
 
-The worker contract is language-neutral. `@qvac/sdk` ships an exporter that writes it as JSON Schema; this repo snapshots it in [`contract/0.26.0`](../contract/0.26.0):
+The worker contract is language-neutral. `@qvac/sdk` ships an exporter that writes it as JSON Schema; this repo snapshots it in [`contract/0.27.0`](../contract/0.27.0):
 
 | File | Holds |
 |---|---|
-| `manifest.json` | 54 methods: 32 request-reply, 18 server-stream, 4 duplex |
-| `schema.json` | 139 request and response types (JSON Schema 2020-12) |
+| `manifest.json` | 58 methods: 35 request-reply, 19 server-stream, 4 duplex |
+| `schema.json` | 147 request and response types (JSON Schema 2020-12) |
 | `models.json` | every model constant in the QVAC registry |
-| `error-codes.json`, `numeric-constants.json`, `model-type-maps.json`, `legacy-keys.json` | vocabularies a generated client needs |
+| `error-codes.json`, `numeric-constants.json`, `model-type-maps.json`, `legacy-keys.json`, `log-ids.json` | vocabularies a generated client needs (`log-ids.json` from 0.27.0 on) |
 
 ## 2. The wire, bottom up
 
@@ -58,7 +58,7 @@ Tether publishes Dart packages for these layers on pub.dev (verified publisher `
 |---|---|---|
 | `compact_encoding` 0.0.0 | no | A name placeholder: its library has no code, and its GitHub repo holds only a README. Its README says the first release is 0.1.0. |
 | `bare_rpc` 0.0.0 | no | The same: a placeholder, a README-only repo, first release to be 0.1.0. |
-| `bare_stow_host` 0.1.0 | yes, by `QvacWorker` | Same bytes as our port (3 of 3 JS vectors, 2,000 of 2,000 randomly split streams decoded alike). Its `Ipc` now runs the desktop worker's whole bare-stow lifecycle. It imports `dart:io` and pub.dev lists no web support for it, so it sits behind `package:qvac/io.dart`, and `package:qvac/qvac.dart` stays web-safe. Its decoder took 454 to 490 ms for one 16 MB frame in 64 KB chunks, against 220 to 225 ms for ours (both copy the pending bytes on every chunk). |
+| `bare_stow_host` 0.1.0 | yes, by `QvacWorker` | Same bytes as our port (3 of 3 JS vectors, 2,000 of 2,000 randomly split streams decoded alike). Its `Ipc` now runs the desktop worker's whole bare-stow lifecycle. It imports `dart:io` and pub.dev lists no web support for it, so it sits behind `package:qvac/io.dart`, and `package:qvac/qvac.dart` stays web-safe. Its decoder took 454 to 490 ms for one 16 MB frame in 64 KB chunks, against 220 to 225 ms for ours (both copy the pending bytes on every chunk). Re-checked on 2026-12-17 for QVAC 0.27.0: its worker uses the same `bare-stow-host` 0.2.0, `bare-stow-protocol` 0.1.1 and `bare-rpc` 2.2.0, the 12 golden wire vectors come out byte-identical, every live test passes, and pub.dev has no newer version of any of these five packages. |
 | `bare_kit` 0.1.0 | no | It runs the QVAC 0.26.0 worker bundle in-process on macOS: stow `ready` in 1.0 s, Qwen3 0.6B on the GPU at 78 tokens/s, exit code 0. It is a different host: a thread inside the app, where an uncaught worker error ends the app (its README says so), against this repo's separate Bare process. It carries Bare 1.38.0; the desktop runtime is Bare 1.40.0. |
 | `bare_kit_flutter` 0.1.0 | no | It needs Android API 29 and iOS 15.0, as this repo does, but cannot sit beside QVAC's own phone packaging. Android: Tether's `qvac-sdk-android` archive pulls `bare-kit-kotlin` 0.2.10, whose `libbare-kit.so` has the same path as `bare_kit`'s; an app with both builds, and its arm64 `libbare-kit.so` is `bare_kit`'s, with 0 of the 19 JNI functions the Kotlin host calls. iOS: `bare_kit`'s library embeds V8 (jitless), while QVAC's bundler pins `bare-kit-swift` 2.6.0 on JavaScriptCore (see 3d). Using it means leaving QVAC's own archive and bundler. |
 
@@ -156,7 +156,7 @@ On iOS Bare Kit runs on JavaScriptCore, so the app needs no extra entitlement an
 
 ## 5. The SDK layer and the Flutter layer
 
-`QvacClient` has a function for every one of the contract's 54 methods, named as in the JS SDK (`completion`, `batchCompletion`, `completionOrchestrate`, `transcribe`, `audioGen`, `worldStep`, `openSession`, ...; [COVERAGE.md](COVERAGE.md) has them all), built on the generated `QvacApi`. They live in mixins by area (`lib/src/calls/`: text, audio, vision, runtime); a `QvacSession` is a `QvacClient` over a transport that stamps the session's id on every request. A long call returns a [`QvacRun`](../packages/qvac/lib/src/run.dart): the stream of what arrives (events, tokens, audio, blocks, progress) and a `result` future, the Dart shape of the JS handles' stream-plus-promises. One implementation folds every call's frames, so starting, buffering, cancelling and errors behave the same for all of them; it is built on a `StreamController`, so a cancel returns at once even while the worker sends nothing.
+`QvacClient` has a function for every one of the contract's 58 methods, named as in the JS SDK (`completion`, `batchCompletion`, `completionOrchestrate`, `transcribe`, `audioGen`, `worldStep`, `openSession`, ...; [COVERAGE.md](COVERAGE.md) has them all), built on the generated `QvacApi`. They live in mixins by area (`lib/src/calls/`: text, audio, vision, runtime); a `QvacSession` is a `QvacClient` over a transport that stamps the session's id on every request. A long call returns a [`QvacRun`](../packages/qvac/lib/src/run.dart): the stream of what arrives (events, tokens, audio, blocks, progress) and a `result` future, the Dart shape of the JS handles' stream-plus-promises. One implementation folds every call's frames, so starting, buffering, cancelling and errors behave the same for all of them; it is built on a `StreamController`, so a cancel returns at once even while the worker sends nothing.
 
 ```text
   Your widgets, or the ready-made screens (QvacImageView, QvacRuntimeView, ...)

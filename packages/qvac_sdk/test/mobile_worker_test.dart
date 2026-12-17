@@ -47,7 +47,7 @@ class FakeNative {
           _id++;
           final profile = jsonEncode({
             'name': 'aio',
-            'sdkVersion': '0.26.0',
+            'sdkVersion': '0.27.0',
             'capabilities': ['LLM', 'EMBEDDINGS'],
           });
           return ios
@@ -301,7 +301,7 @@ void main() {
     test('an iPhone on iOS 17 with 4 GB runs QVAC in the app', () async {
       final c = await connectQvac(device: _iphone);
       expect(c.onDevice, isTrue);
-      expect(c.description, 'On this device: QVAC 0.26.0 worker, iOS aio runtime');
+      expect(c.description, 'On this device: QVAC 0.27.0 worker, iOS aio runtime');
       await c.close();
     });
 

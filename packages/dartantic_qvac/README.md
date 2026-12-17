@@ -46,4 +46,4 @@ Model names are QVAC registry names (`QvacModels` in package `qvac`). A registry
 
 Errors are plain sentences: a model name that is not in the registry, a model that does not fit in memory, a device QVAC cannot run on.
 
-The [example](https://github.com/Liberalite/qvac_sdk/blob/main/packages/dartantic_qvac/example/dartantic_qvac_example.dart) runs an agent with a tool on this computer. Tested against dartantic_ai 3.4.2 and dartantic_interface 4.0.1, with QVAC SDK 0.26.0.
+The [example](https://github.com/Liberalite/qvac_sdk/blob/main/packages/dartantic_qvac/example/dartantic_qvac_example.dart) runs an agent with a tool on this computer. Tested against dartantic_ai 3.4.2 and dartantic_interface 4.0.1, with QVAC SDK 0.27.0.

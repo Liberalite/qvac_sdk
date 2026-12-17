@@ -17,7 +17,7 @@ void main() {
     for (final f in [exe, 'bridge.bundle', 'worker/index.bundle']) {
       File('$path/$f').createSync(recursive: true);
     }
-    File('$path/worker/package.json').writeAsStringSync(jsonEncode({'qvacSdkVersion': '0.26.0'}));
+    File('$path/worker/package.json').writeAsStringSync(jsonEncode({'qvacSdkVersion': '0.27.0'}));
     return path;
   }
 
@@ -29,7 +29,7 @@ void main() {
     expect(rt.workerBundle, endsWith('index.bundle'));
     expect(rt.nodeModulesDir, isNull);
     expect(rt.missingFiles, isEmpty);
-    expect(rt.sdkVersion, '0.26.0');
+    expect(rt.sdkVersion, '0.27.0');
     expect(() => rt.workerEntry, throwsStateError, reason: 'a bundle has no SDK folder');
   });
 

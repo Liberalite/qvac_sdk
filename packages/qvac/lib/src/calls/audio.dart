@@ -8,7 +8,7 @@ import '../results.dart';
 import '../run.dart';
 import 'common.dart';
 
-/// Music and brain-signal calls of `@qvac/sdk` 0.26.0: `audioGen`,
+/// Music and brain-signal calls of `@qvac/sdk` 0.27.0: `audioGen`,
 /// `audioEdit`, `audioUnderstand` (an AudioGen model such as ACE-Step or
 /// MiniMax), `bciTranscribe` and `bciTranscribeStream` (a BCI model).
 mixin QvacAudioCalls {

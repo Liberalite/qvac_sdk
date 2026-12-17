@@ -18,10 +18,10 @@ import 'session.dart';
 import 'transport.dart';
 import 'vector_index.dart';
 
-/// A typed client for the QVAC worker contract (SDK 0.26.0).
+/// A typed client for the QVAC worker contract (SDK 0.27.0).
 ///
 /// Every one of the contract's 54 methods has a function here named as in
-/// the JS SDK (`@qvac/sdk` 0.26.0), with typed results: text
+/// the JS SDK (`@qvac/sdk` 0.27.0), with typed results: text
 /// ([completion], [QvacTextCalls.batchCompletion], [QvacTextCalls.decide],
 /// [QvacTextCalls.rerank], ...), speech, vision, music, brain signals, the
 /// runtime, sessions ([openSession]) and the registry. Long calls return a
@@ -209,17 +209,22 @@ class QvacClient with QvacTextCalls, QvacAudioCalls, QvacVisionCalls, QvacRuntim
   /// A chat completion. The run streams each event (text deltas, tool calls,
   /// stats, done) and its `result` is the [CompletionFinal]. Cancelling the
   /// subscription stops generation. The model calls [tools] only when it was
-  /// loaded with `modelConfig: {'tools': true}`.
+  /// loaded with `modelConfig: {'tools': true}`. [reasoningEffort] (a
+  /// [QvacReasoningEffort] value) asks a reasoning model to think less for a
+  /// simple question or more for a hard one; each model takes only some
+  /// levels.
   CompletionRun completion({
     required String modelId,
     required List<ChatMessage> history,
     Map<String, Object?>? generationParams,
+    String? reasoningEffort,
     List<Map<String, Object?>>? tools,
     bool? captureThinking,
     bool? emitRawDeltas,
     Object? kvCache,
     Map<String, Object?>? responseFormat,
   }) {
+    final params = withReasoningEffort(generationParams, reasoningEffort);
     final requestId = newRequestId();
     final folder = CompletionFolder();
     return CompletionRun(
@@ -229,7 +234,7 @@ class QvacClient with QvacTextCalls, QvacAudioCalls, QvacVisionCalls, QvacRuntim
         history: [for (final m in history) m.toJson()],
         stream: true,
         requestId: requestId,
-        generationParams: generationParams,
+        generationParams: params,
         tools: tools,
         captureThinking: captureThinking,
         emitRawDeltas: emitRawDeltas,
@@ -531,8 +536,12 @@ class QvacClient with QvacTextCalls, QvacAudioCalls, QvacVisionCalls, QvacRuntim
 
   /// Generates images with a loaded diffusion model. The run streams a
   /// [DiffusionProgressTick] per step; its `result` holds the encoded images.
-  /// [initImage] (encoded image bytes) turns it into image-to-image; [options]
-  /// carries any other field of the contract's `diffusionStream`.
+  /// [initImage] (encoded image bytes) turns it into image-to-image;
+  /// [initImageMode] says how: `initial` noises it by [strength] and
+  /// denoises it (SDEdit), `reference` conditions on it as a reference on a
+  /// model that supports it, such as FLUX.2; unset, the model's own default
+  /// applies. [options] carries any other field of the contract's
+  /// `diffusionStream`.
   DiffusionRun diffusion({
     required String modelId,
     required String prompt,
@@ -545,10 +554,15 @@ class QvacClient with QvacTextCalls, QvacAudioCalls, QvacVisionCalls, QvacRuntim
     double? guidance,
     String? samplingMethod,
     List<int>? initImage,
+    String? initImageMode,
     double? strength,
     int? batchCount,
     Map<String, Object?>? options,
   }) {
+    if (initImageMode != null && initImage == null) throw ArgumentError('initImageMode needs an initImage');
+    if (initImageMode != null && initImageMode != 'initial' && initImageMode != 'reference') {
+      throw ArgumentError.value(initImageMode, 'initImageMode', 'must be initial or reference');
+    }
     final requestId = newRequestId();
     final outputs = <Uint8List>[];
     Map<String, Object?>? stats;
@@ -569,6 +583,7 @@ class QvacClient with QvacTextCalls, QvacAudioCalls, QvacVisionCalls, QvacRuntim
         'guidance': ?guidance,
         'samplingMethod': ?samplingMethod,
         'initImage': ?(initImage == null ? null : base64Encode(initImage)),
+        'initImageMode': ?initImageMode,
         'strength': ?strength,
         'batchCount': ?batchCount,
       }),
@@ -643,21 +658,27 @@ class QvacClient with QvacTextCalls, QvacAudioCalls, QvacVisionCalls, QvacRuntim
   // ------------------------------------------------------------ retrieval
 
   /// An empty vector index in the worker's memory; see [VectorIndex]. With
-  /// `embed`/`embedBatch` it is how QVAC 0.26.0 does retrieval (RAG).
-  Future<VectorIndex> createVectorIndex({required int dim, String? storage}) =>
-      VectorIndex.create(api, dim: dim, storage: storage);
+  /// `embed`/`embedBatch` it is how QVAC 0.27.0 does retrieval (RAG).
+  /// [threads] (1 to 256) run its adds and searches.
+  Future<VectorIndex> createVectorIndex({required int dim, String? storage, int? threads}) =>
+      VectorIndex.create(api, dim: dim, storage: storage, threads: threads);
 
-  /// A vector index snapshot written by `VectorIndex.write`.
-  Future<VectorIndex> loadVectorIndex({required String path}) => VectorIndex.load(api, path: path);
+  /// A vector index snapshot written by `VectorIndex.write` or
+  /// `VectorIndex.sync`.
+  Future<VectorIndex> loadVectorIndex({required String path, int? threads}) =>
+      VectorIndex.load(api, path: path, threads: threads);
 
   // ------------------------------------------------------------- sessions
 
   /// Opens a caller session on this worker (the JS `openSession`): a
   /// [QvacSession] is a client whose calls run as that session, with their
   /// own model leases, cancelled together by `session.close()`. [grant]
-  /// limits what it may do; [name] labels it in the worker's logs. Usable at
-  /// once: its calls wait for `session.opened`.
-  QvacSession openSession({String? name, List<String>? grant}) => QvacSession.open(transport, name: name, grant: grant);
+  /// limits what it may do and [limits] how many of its requests run and
+  /// wait at once; [name] labels it in the worker's logs. Usable at once:
+  /// its calls wait for `session.opened`. Another program of the same user
+  /// reaches this worker as a session through [mintSessionToken].
+  QvacSession openSession({String? name, List<String>? grant, SessionLimits? limits}) =>
+      QvacSession.open(transport, name: name, grant: grant, limits: limits);
 
   // ------------------------------------------------------------------ raw
 

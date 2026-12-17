@@ -3,6 +3,7 @@
 library;
 
 export 'qvac.dart';
+export 'src/io/connect_session.dart';
 export 'src/io/device.dart';
 export 'src/io/install.dart';
 export 'src/io/runtime.dart';

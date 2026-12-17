@@ -16,7 +16,7 @@ This is a script for an independent auditor: another AI agent (for example a Gem
 | # | Claim | Where it is made |
 |---|---|---|
 | C1 | The Dart wire codec is byte-identical to Holepunch's JS `compact-encoding` 3.7.1 and `bare-rpc` 2.2.0 | `packages/qvac/test/wire_test.dart` |
-| C2 | All 54 methods of the QVAC 0.26.0 worker contract have a typed Dart function, and a test fails if one goes missing | `docs/COVERAGE.md`, `coverage_test.dart` |
+| C2 | All 58 methods of the QVAC 0.27.0 worker contract have a typed Dart function, and a test fails if one goes missing | `docs/COVERAGE.md`, `coverage_test.dart` |
 | C3 | The generated code matches the contract snapshot exactly | `packages/qvac/tool/generate.dart` |
 | C4 | Desktop apps carry their own QVAC runtime and start the worker on macOS, Windows and Linux with nothing installed | README, CI jobs `runtime` and `app` |
 | C5 | Inference is on-device only: no network traffic while a model answers, and no automatic fallback to a server | README, `docs/SUPPORT.md` |
@@ -50,7 +50,7 @@ flutter analyze packages
 (cd packages/qvac && dart run tool/generate.dart && git diff --exit-code lib/src/generated)
 ```
 - **PASS:** zero issues, and no diff after regenerating.
-- **Attack:** change one method name in a copy of `contract/0.26.0/manifest.json`, regenerate, and confirm `coverage_test.dart` fails. A test that cannot fail proves nothing.
+- **Attack:** change one method name in a copy of `contract/0.27.0/manifest.json`, regenerate, and confirm `coverage_test.dart` fails. A test that cannot fail proves nothing.
 
 ### 2. Unit tests in every package (C2, C6)
 
@@ -61,7 +61,7 @@ for p in qvac_sdk qvac_sdk_platform_interface qvac_sdk_android qvac_sdk_ios qvac
 ```
 - **PASS:** every suite passes, and the counts match what the docs say. Report any difference.
 - **Attack C2:**
-  - Count the methods in `contract/0.26.0/manifest.json` (expect 54), the rows in `docs/COVERAGE.md`, and the public functions those rows name.
+  - Count the methods in `contract/0.27.0/manifest.json` (expect 58), the rows in `docs/COVERAGE.md`, and the public functions those rows name.
   - Open three rows at random and confirm the function really sends that method's `type`, and parses the result into the type the row says.
 - **Attack C6:** grep every user-facing message in `packages/*/lib` for codes, stack traces or `toString()` leaks, and trigger these by hand to read the real message:
   - a missing model file
@@ -225,7 +225,7 @@ Their live tests are in `packages/qvac/test/live_models_test.dart`. They downloa
 | Music and audio (3 methods) | the ACE-Step set | 3,277 MB |
 | World scenes (2 methods) | the ABot World set | 13,353.8 MB |
 | Video | the Wan 2.2 TI2V 5B set | 16,340.5 MB; the test takes about 16 minutes on an M5 Max |
-| Reranking, stereo depth | none in QVAC 0.26.0's model list | needs a local model |
+| Reranking, stereo depth | none in QVAC 0.26.0's or 0.27.0's model list | needs a local model |
 | Peer discovery | network, not a model | needs a second device |
 
 With the owner's OK, run them and report each like C8:

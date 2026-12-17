@@ -169,7 +169,7 @@ void main() {
         expect(server.url, startsWith('127.0.0.1'));
         await client.stopRpcServer(serverId: server.serverId);
       } on QvacException catch (e) {
-        // Measured 2026-12-09: SDK 0.26.0's default worker registers no RPC
+        // Measured 2026-12-09 (0.26.0) and 2026-12-17 (0.27.0): the default worker registers no RPC
         // server provider; only a worker bundled with
         // `rpcServerProvider: '@qvac/sdk/ggml-rpc-server/provider'` serves.
         print('rpc server: ${e.code}: ${e.message} [worker: ${e.details['message']}]');
@@ -195,39 +195,53 @@ void main() {
       expect(chat, greaterThan(raw));
     });
 
-    test('batchCompletion answers two prompts at once, each as it would alone', () async {
-      // Greedy decoding: a prompt's batch answer must equal its answer alone.
-      // (Measured 2026-12-09: Llama 3.2 1B answers these prompts "Power" and
-      // "Yes" alone too, so the words themselves are not the check.)
-      const prompts = {'one': 'Reply with the single word: alpha', 'two': 'Reply with the single word: beta'};
-      const params = {'temperature': 0, 'predict': 12};
-      final alone = <String, String>{};
-      for (final MapEntry(:key, :value) in prompts.entries) {
-        final r = await client
-            .completion(modelId: llm(), history: [ChatMessage.user(value)], generationParams: params)
-            .result;
-        alone[key] = r.contentText;
-      }
-      final run = client.batchCompletion(
-        modelId: llm(),
-        prompts: [
-          for (final MapEntry(:key, :value) in prompts.entries)
-            BatchPrompt(id: key, history: [ChatMessage.user(value)], generationParams: params),
-        ],
-      );
-      final events = await run.events.length;
-      final results = await run.results;
-      print(
-        'batch: $events events; ${results.map((r) => '${r.id}="${r.completion.contentText.trim()}"').join(', ')}; '
-        'alone: $alone; stats ${(await run.stats)?.raw}',
-      );
-      expect(results.map((r) => r.id), ['one', 'two']);
-      for (final r in results) {
-        expect(r.completion.contentText, isNotEmpty);
-        expect(r.completion.contentText, alone[r.id], reason: 'prompt ${r.id}');
-      }
-      expect((await run.stats)?.raw['avgConcurrentSeq'], 2);
-    });
+    test(
+      'batchCompletion answers two prompts at once; one prompt alone in a batch answers as it would alone',
+      () async {
+        // Greedy decoding. Measured 2026-12-17 on both the 0.26.0 and 0.27.0
+        // runtimes: Llama 3.2 1B answers prompt one "Power" alone and in a
+        // batch of one, but "Genus" while a second sequence runs beside it
+        // (Qwen3 4B answers the same either way). llama.cpp does not promise
+        // the same numbers for different batch shapes, so equality is checked
+        // only where the batch shape matches.
+        const prompts = {'one': 'Reply with the single word: alpha', 'two': 'Reply with the single word: beta'};
+        const params = {'temperature': 0, 'predict': 12};
+        final alone = <String, String>{};
+        for (final MapEntry(:key, :value) in prompts.entries) {
+          final r = await client
+              .completion(modelId: llm(), history: [ChatMessage.user(value)], generationParams: params)
+              .result;
+          alone[key] = r.contentText;
+        }
+        final single = client.batchCompletion(
+          modelId: llm(),
+          prompts: [
+            BatchPrompt(id: 'one', history: [ChatMessage.user(prompts['one']!)], generationParams: params),
+          ],
+        );
+        await single.events.drain<void>();
+        expect((await single.results).single.completion.contentText, alone['one']);
+
+        final run = client.batchCompletion(
+          modelId: llm(),
+          prompts: [
+            for (final MapEntry(:key, :value) in prompts.entries)
+              BatchPrompt(id: key, history: [ChatMessage.user(value)], generationParams: params),
+          ],
+        );
+        final events = await run.events.length;
+        final results = await run.results;
+        print(
+          'batch: $events events; ${results.map((r) => '${r.id}="${r.completion.contentText.trim()}"').join(', ')}; '
+          'alone: $alone; stats ${(await run.stats)?.raw}',
+        );
+        expect(results.map((r) => r.id), ['one', 'two']);
+        for (final r in results) {
+          expect(r.completion.contentText, isNotEmpty, reason: 'prompt ${r.id}');
+        }
+        expect((await run.stats)?.raw['avgConcurrentSeq'], greaterThan(1.9));
+      },
+    );
 
     test('getLoadedModelInfo describes the loaded model', () async {
       final info = await client.getLoadedModelInfo(modelId: llm());

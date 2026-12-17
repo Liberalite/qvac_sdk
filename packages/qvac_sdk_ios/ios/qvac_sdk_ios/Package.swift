@@ -10,7 +10,7 @@ import PackageDescription
 
 // Keep equal to supportedSdkVersion in packages/qvac/lib/src/io/runtime.dart
 // (a test in packages/qvac_sdk_ios checks it).
-let qvacSdkVersion = "0.26.0"
+let qvacSdkVersion = "0.27.0"
 
 let home = Context.environment["HOME"] ?? NSHomeDirectory()
 let worker = Context.environment["QVAC_IOS_WORKER"] ?? "\(home)/.qvac_sdk/ios/\(qvacSdkVersion)/QvacWorker"

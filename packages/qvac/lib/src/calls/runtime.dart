@@ -3,11 +3,14 @@ import 'dart:async';
 import '../client.dart' show newRequestId;
 import '../errors.dart';
 import '../generated/api.g.dart';
+import '../generated/contract.g.dart' show qvacErrorCodes;
+import '../rpc/frames.dart' show RpcException;
 import '../models.dart';
 import '../run.dart';
+import '../session.dart' show SessionAccess, SessionLimits, SessionUsageReport;
 import 'common.dart';
 
-/// Runtime calls of `@qvac/sdk` 0.26.0: what is loaded and what the device
+/// Runtime calls of `@qvac/sdk` 0.27.0: what is loaded and what the device
 /// has, the worker's log, pausing it, its storage, peer-to-peer model
 /// offload, and plugin handlers.
 mixin QvacRuntimeCalls {
@@ -30,6 +33,108 @@ mixin QvacRuntimeCalls {
         RuntimeCapability(asMap(c) ?? (throw invalidReply('a capability is not an object', reply))),
     ];
   }
+
+  /// Whether this client is the worker's owner. False on a session: a
+  /// session's [watchReadiness] ends when the session closes, while the
+  /// worker keeps running.
+  bool get ownsRuntime => true;
+
+  /// Whether the runtime, each capability contract and each model is ready
+  /// to run work, the JS `getReadiness`. A capability is ready only while
+  /// the worker is active and a loaded model provides it; one that is not
+  /// ready carries the reason of its last failed or lost model. A session
+  /// sees only the capabilities its grant covers. Answers while paused too.
+  Future<Readiness> getReadiness() async {
+    final reply = expectReply(await api.getReadiness(), 'getReadiness');
+    return Readiness(asMap(reply['readiness']) ?? (throw invalidReply('getReadiness has no readiness', reply)));
+  }
+
+  /// [getReadiness] at once, then again after each change (a model starting
+  /// to load, becoming ready, failing or unloading; the worker pausing or
+  /// resuming), the JS `watchReadiness`. When the worker ends, the stream
+  /// yields one last state whose runtime is `stopped`, with the reason
+  /// (`runtime-crashed` or `runtime-shutdown`) and nothing ready, then ends.
+  /// On a session it just ends when the session closes. Cancel the
+  /// subscription to stop watching.
+  Stream<Readiness> watchReadiness() {
+    late final StreamController<Readiness> out;
+    StreamSubscription<Map<String, Object?>>? sub;
+    Readiness? last;
+    out = StreamController<Readiness>(
+      onListen: () {
+        sub = api.watchReadiness().listen(
+          (frame) {
+            try {
+              final reply = expectReply(frame, 'watchReadiness');
+              final next = Readiness(
+                asMap(reply['readiness']) ?? (throw invalidReply('watchReadiness has no readiness', reply)),
+              );
+              last = next;
+              out.add(next);
+            } on Object catch (e, st) {
+              out.addError(e, st);
+            }
+          },
+          onError: (Object e, StackTrace st) {
+            final code = e is RpcException ? e.code : (e is QvacException ? e.code : null);
+            final reason = switch (code) {
+              'WORKER_CRASHED' => 'runtime-crashed',
+              'CHANNEL_CLOSED' || 'WORKER_SHUTDOWN' => 'runtime-shutdown',
+              _ => null,
+            };
+            final seen = last;
+            if (seen == null || reason == null || !ownsRuntime) {
+              out.addError(e, st);
+            } else {
+              out.add(seen.stopped(reason, errorCode: qvacErrorCodes['client']?[code]));
+            }
+            sub?.cancel();
+            out.close();
+          },
+          onDone: () {
+            // The worker ends the owner's watch only when it shuts down.
+            final seen = last;
+            if (seen != null && ownsRuntime) out.add(seen.stopped('runtime-shutdown'));
+            out.close();
+          },
+        );
+      },
+      onPause: () => sub?.pause(),
+      onResume: () => sub?.resume(),
+      onCancel: () => sub?.cancel(),
+    );
+    return out.stream;
+  }
+
+  /// A one-time pass that lets one other program of the same user use this
+  /// worker as one session limited to [grant], without starting a worker of
+  /// its own, the JS `mintSessionToken`. Hand [SessionAccess.descriptor] to
+  /// that program over a channel only it reads; it calls `connectSession`
+  /// (`package:qvac/io.dart`, or the JS, Python or Kotlin client). The pass
+  /// works once, within 60 seconds, over a socket only this user can open;
+  /// the worker keeps at most 16 such connections. [limits] caps the
+  /// session's requests; [name] labels it in the worker's log. Only the
+  /// worker's owner may call it; it fails with `SESSION_ENDPOINT_UNAVAILABLE`
+  /// on iOS and Android, where only this app can reach the worker.
+  Future<SessionAccess> mintSessionToken({required List<String> grant, SessionLimits? limits, String? name}) async {
+    final reply = expectReply(
+      await api.mintSessionToken(grant: grant, limits: limits?.toJson(), name: name),
+      'mintSessionToken',
+    );
+    return SessionAccess(
+      descriptor: asString(reply['descriptor']) ?? (throw invalidReply('mintSessionToken has no descriptor')),
+      sessionId: asString(reply['sessionId']) ?? '',
+      runtimeId: asString(reply['runtimeId']) ?? '',
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(asInt(reply['expiresAt']) ?? 0),
+    );
+  }
+
+  /// What the owner and each open session are using: their active and
+  /// queued requests and the models they hold a lease on, with no request
+  /// input or output, the JS `getSessionUsage`. Only the worker's owner may
+  /// call it.
+  Future<SessionUsageReport> getSessionUsage() async =>
+      SessionUsageReport(expectReply(await api.getSessionUsage(), 'getSessionUsage'));
 
   /// The device's CPU, memory and GPUs as the worker sees them; with
   /// [sample] also how busy they are now. Each value says whether it was
@@ -260,6 +365,51 @@ class LoadedModelInfo {
 
   /// The fit check made when it loaded, for chat models.
   ModelFit? get fitProbe => asMap(raw['fitProbe']) == null ? null : ModelFit(asMap(raw['fitProbe'])!);
+
+  /// What a decision model accepts and what its answers mean; null for
+  /// other models.
+  DecisionModelInfo? get decision => asMap(raw['decision']) == null ? null : DecisionModelInfo(asMap(raw['decision'])!);
+}
+
+/// What a loaded decision model accepts and what its answers mean, the JS
+/// `DecisionModelInfo` (from [LoadedModelInfo.decision]).
+class DecisionModelInfo {
+  const DecisionModelInfo(this.raw);
+  final Map<String, Object?> raw;
+
+  /// Such as `laya`, `openjev` or `lev`.
+  String get decisionType => asString(raw['decisionType']) ?? '';
+
+  /// What a `noul` answer is: `probability` (of true), `expected_rating`
+  /// (normalized to 0..1) or `unknown`.
+  String get noul => asString(raw['noul']) ?? 'unknown';
+
+  /// Whether it answers every question in one prompt.
+  bool get joint => asBool(raw['joint']) ?? false;
+  bool get sharedPrefix => asBool(raw['sharedPrefix']) ?? false;
+
+  /// Whether a request may carry images or audio in `files`.
+  bool get images => asBool(raw['images']) ?? false;
+  bool get audio => asBool(raw['audio']) ?? false;
+
+  /// How many levels a score question may have; null when it takes none.
+  ({int min, int max})? get scoreLevels => switch (asMap(raw['scoreLevels'])) {
+    final m? => (min: asInt(m['min']) ?? 0, max: asInt(m['max']) ?? 0),
+    null => null,
+  };
+
+  /// What a score answer is: `expected_level` or `median_level`; null when
+  /// it takes no score questions.
+  String? get score => asString(raw['score']);
+  int get maxJsonDepth => asInt(raw['maxJsonDepth']) ?? 0;
+
+  /// The loaded context, in tokens.
+  int get ctxSize => asInt(raw['ctxSize']) ?? 0;
+
+  /// The longest input a request can have: a state with one question and
+  /// its options.
+  int get maxInputTokens => asInt(raw['maxInputTokens']) ?? 0;
+  String get model => asString(raw['model']) ?? '';
 }
 
 /// One capability contract the worker answers, the JS `RuntimeCapability`.
@@ -543,4 +693,119 @@ class RpcServerCandidate {
   String get url => asString(raw['url']) ?? '';
   bool get rdmaAvailable => asBool(raw['rdmaAvailable']) ?? false;
   List<RpcDevice> get devices => [for (final d in asList(raw['devices'])) RpcDevice(asMap(d) ?? const {})];
+}
+
+/// Why a model or capability is not ready, the JS `ReadinessReason`:
+/// `load-failed`, `load-cancelled`, `unloaded`, `runtime-crashed` or
+/// `runtime-shutdown`.
+typedef ReadinessReason = String;
+
+/// Whether the runtime, each capability and each model is ready, the JS
+/// `Readiness` (from [QvacRuntimeCalls.getReadiness]).
+class Readiness {
+  const Readiness(this.raw);
+  final Map<String, Object?> raw;
+
+  RuntimeReadiness get runtime => RuntimeReadiness(asMap(raw['runtime']) ?? const {});
+
+  /// One entry per capability contract a plugin declares.
+  List<CapabilityReadiness> get capabilities => [
+    for (final c in asList(raw['capabilities'])) CapabilityReadiness(asMap(c) ?? const {}),
+  ];
+  List<ModelReadiness> get models => [for (final m in asList(raw['models'])) ModelReadiness(asMap(m) ?? const {})];
+
+  /// The capability [id] (such as `completion`), or null when no plugin
+  /// declares it.
+  CapabilityReadiness? capability(String id) {
+    for (final c in capabilities) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  /// The last state of a runtime that ended, as the JS `stoppedReadiness`:
+  /// nothing it held is ready any more, and each model and capability names
+  /// [reason].
+  Readiness stopped(ReadinessReason reason, {int? errorCode}) {
+    final code = errorCode == null ? const <String, Object?>{} : {'errorCode': errorCode};
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return Readiness({
+      'runtime': {'runtimeId': runtime.runtimeId, 'state': 'stopped', 'reason': reason, ...code},
+      'capabilities': [
+        for (final c in capabilities)
+          {'id': c.id, 'version': c.version, 'state': 'registered', 'modelIds': <String>[], 'reason': reason, ...code},
+      ],
+      'models': [
+        for (final m in models)
+          if (const {'ready', 'loading', 'unloading'}.contains(m.state))
+            {...m.raw, 'state': 'unloaded', 'reason': reason, ...code, 'changedAt': now}
+          else
+            m.raw,
+      ],
+    });
+  }
+}
+
+/// The runtime part of a [Readiness].
+class RuntimeReadiness {
+  const RuntimeReadiness(this.raw);
+  final Map<String, Object?> raw;
+
+  /// New each time a worker starts: a state with another id describes an
+  /// earlier worker.
+  String get runtimeId => asString(raw['runtimeId']) ?? '';
+
+  /// `active`, `suspending`, `suspended`, `resuming`, or `stopped` (the
+  /// last state of a watch whose worker ended).
+  String get state => asString(raw['state']) ?? '';
+
+  /// Why it stopped; set only when [state] is `stopped`.
+  ReadinessReason? get reason => asString(raw['reason']);
+
+  /// The QVAC error code that ended it, when there was one.
+  int? get errorCode => asInt(raw['errorCode']);
+}
+
+/// One capability contract of a [Readiness].
+class CapabilityReadiness {
+  const CapabilityReadiness(this.raw);
+  final Map<String, Object?> raw;
+
+  /// Such as `completion` (`QvacCapabilityId`).
+  String get id => asString(raw['id']) ?? '';
+  int get version => asInt(raw['version']) ?? 0;
+
+  /// `registered` (a plugin declares it, no loaded model is ready to run it)
+  /// or `ready`.
+  String get state => asString(raw['state']) ?? '';
+  bool get isReady => state == 'ready';
+
+  /// The loaded models that provide it; empty unless ready.
+  List<String> get modelIds => asStrings(raw['modelIds']);
+
+  /// Why it is not ready: the reason of its last failed or lost model.
+  ReadinessReason? get reason => asString(raw['reason']);
+  int? get errorCode => asInt(raw['errorCode']);
+}
+
+/// One model of a [Readiness].
+class ModelReadiness {
+  const ModelReadiness(this.raw);
+  final Map<String, Object?> raw;
+
+  String get modelId => asString(raw['modelId']) ?? '';
+  String get runtimeId => asString(raw['runtimeId']) ?? '';
+  String? get modelType => asString(raw['modelType']);
+
+  /// `loading`, `ready`, `unloading`, `failed` or `unloaded`.
+  String get state => asString(raw['state']) ?? '';
+  bool get isReady => state == 'ready';
+  ReadinessReason? get reason => asString(raw['reason']);
+  int? get errorCode => asInt(raw['errorCode']);
+
+  /// When [state] last changed.
+  DateTime? get changedAt => switch (raw['changedAt']) {
+    final num ms => DateTime.fromMillisecondsSinceEpoch(ms.toInt()),
+    _ => null,
+  };
 }

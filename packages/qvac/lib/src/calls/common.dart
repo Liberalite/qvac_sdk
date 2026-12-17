@@ -56,3 +56,13 @@ Int16List int16Samples(Uint8List bytes, String what) {
 /// A reply that does not have the shape the contract gives it.
 QvacException invalidReply(String what, [Map<String, Object?> reply = const {}]) =>
     QvacException.plain('INVALID_REPLY', details: {...reply, 'reason': what});
+
+/// [params] with `reasoningEffort` set to [effort] (one of
+/// `QvacReasoningEffort.values`); null when both are null.
+Map<String, Object?>? withReasoningEffort(Map<String, Object?>? params, String? effort) {
+  if (effort == null) return params;
+  if (!const {'minimal', 'low', 'medium', 'high', 'xhigh', 'max'}.contains(effort)) {
+    throw ArgumentError.value(effort, 'reasoningEffort', 'must be one of minimal, low, medium, high, xhigh, max');
+  }
+  return {...?params, 'reasoningEffort': effort};
+}

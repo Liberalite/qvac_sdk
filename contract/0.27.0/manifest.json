@@ -162,10 +162,23 @@
       "responseSchema": "schema.json#/$defs/getModelInfo.response"
     },
     {
+      "name": "getReadiness",
+      "callShape": "request-reply",
+      "requestSchema": "schema.json#/$defs/getReadiness.request",
+      "responseSchema": "schema.json#/$defs/getReadiness.response"
+    },
+    {
       "name": "getRuntimeCapabilities",
       "callShape": "request-reply",
       "requestSchema": "schema.json#/$defs/getRuntimeCapabilities.request",
       "responseSchema": "schema.json#/$defs/getRuntimeCapabilities.response"
+    },
+    {
+      "name": "getSessionUsage",
+      "callShape": "request-reply",
+      "requestSchema": "schema.json#/$defs/getSessionUsage.request",
+      "responseSchema": "schema.json#/$defs/getSessionUsage.response",
+      "ownerOnly": true
     },
     {
       "name": "getSystemResources",
@@ -194,6 +207,13 @@
       "callShape": "server-stream",
       "requestSchema": "schema.json#/$defs/loggingStream.request",
       "responseSchema": "schema.json#/$defs/loggingStream.response"
+    },
+    {
+      "name": "mintSessionToken",
+      "callShape": "request-reply",
+      "requestSchema": "schema.json#/$defs/mintSessionToken.request",
+      "responseSchema": "schema.json#/$defs/mintSessionToken.response",
+      "ownerOnly": true
     },
     {
       "name": "modelRegistryGetModel",
@@ -331,6 +351,12 @@
       "callShape": "server-stream",
       "requestSchema": "schema.json#/$defs/videoStream.request",
       "responseSchema": "schema.json#/$defs/videoStream.response"
+    },
+    {
+      "name": "watchReadiness",
+      "callShape": "server-stream",
+      "requestSchema": "schema.json#/$defs/watchReadiness.request",
+      "responseSchema": "schema.json#/$defs/watchReadiness.response"
     },
     {
       "name": "worldSceneStream",

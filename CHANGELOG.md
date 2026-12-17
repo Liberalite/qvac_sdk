@@ -1,5 +1,57 @@
 # Changelog
 
+## Unreleased: QVAC SDK 0.27.0
+
+Every package now speaks QVAC SDK 0.27.0 (released 2026-12-14). Still
+version 0.1.0 everywhere: nothing was on pub.dev yet.
+
+- Contract snapshot `contract/0.27.0` (58 methods, 147 types, 538 models,
+  `log-ids.json` added), made with `tool/export_contract.sh`; the generated
+  Dart was regenerated from it. `contract/0.26.0` is gone: no test reads it.
+- The 4 new methods each have a typed function named as in `@qvac/sdk`:
+  `getReadiness` and `watchReadiness` (the runtime, each capability and each
+  model, with the reason one is not ready; the watch ends with a `stopped`
+  state when the worker ends), `mintSessionToken` (a one-time pass another
+  program of the same user redeems for a session limited to its grant) and
+  `getSessionUsage` (each session's requests and model leases).
+- `connectSession(descriptor)` in `package:qvac/io.dart`: the other side of
+  a pass, so a Dart program can use another program's worker without
+  starting its own. Same handshake as Tether's JS (HMAC-SHA256 over both
+  sides' random values and the socket's address, checked against values
+  Tether's code computed); macOS and Linux. Measured: a second Dart process
+  connected in 15 ms and embedded a text on the first one's model.
+- `openSession(limits:)` and `SessionLimits`: a request over a session's
+  limit fails with `SESSION_LIMIT_EXCEEDED` (measured live).
+- `decide` follows `@qvac/decision-ggml`: choice criteria map each option to
+  its meaning, instructions are optional, `files` carries images or audio as
+  data URLs; answers have `confidence`, usage has input and output tokens.
+  Removed with 0.27.0: `maxLen`, `headMaxLen`, `optionOrder`, noul labels,
+  `answerConfidence`, `actProbability` and the truncation fields.
+  `LoadedModelInfo.decision` says what a decision model accepts.
+- `reasoningEffort` (`QvacReasoningEffort`) on `completion`,
+  `completionOrchestrate` and `BatchPrompt`; `initImageMode` on `diffusion`;
+  vector index `threads`, `sync` (saves only the change), `write(durability:
+  'fast')` and 3-bit TurboVec storage.
+- Plain sentences for the 7 new error codes.
+- Runtime pins: `@qvac/sdk` 0.27.0 for `install_runtime`, `bundle_runtime`,
+  the iOS build and the Android build; the 7 Android archives' SHA-256 from
+  Tether's `SHA256SUMS`, matching GitHub's own digests. Bare 1.40.0,
+  `bare-tcp` 2.6.1 and `bare-env` 3.0.1 are still the newest.
+- Tether's Dart packages re-checked: the 0.27.0 worker uses the same
+  `bare-stow-host` 0.2.0, `bare-stow-protocol` 0.1.1 and `bare-rpc` 2.2.0 as
+  0.26.0, and pub.dev has no newer `bare_stow_host`, `bare_rpc`,
+  `compact_encoding` or `bare_kit` (2026-12-17).
+- Status screen: when a model loaded now shows in the device's time zone,
+  not UTC; a test fails without the fix (10:05 shown as 8:05 at UTC+2).
+- Measured on 0.27.0 (M5 Max): every live suite passes; chat 145.8 to 146.6
+  tokens/s with a 38 ms first token, the same as the 0.26.0 runtime that
+  day. A two-prompt batch on Llama 3.2 1B gives a different first word than
+  the prompt alone, on 0.26.0 and 0.27.0 alike; the live test now checks
+  equality only where the batch shape matches.
+- Not covered: the browser build (WebGPU; Dart reaches it only through
+  `qvac serve` today), FLUX.2 on Core ML and decisions on 0.27.0 (their
+  models are not downloaded here), and Tether's new iOS worker frameworks.
+
 ## Unreleased: Tether's own Dart packages
 
 Tether publishes Dart packages for the layers this repo had ported

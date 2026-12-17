@@ -6,7 +6,7 @@ import 'results.dart';
 /// A vector index that lives in the worker's memory, the JS SDK's
 /// `VectorIndex` handle from `createVectorIndex` and `loadVectorIndex`.
 ///
-/// QVAC 0.26.0 has no single `rag` call: retrieval is `embed` or
+/// QVAC 0.27.0 has no single `rag` call: retrieval is `embed` or
 /// `embedBatch` plus this index, as in the SDK's
 /// `examples/rag/rag-turbovec.js`. Add each document's vector under an id of
 /// your choosing, search with a query's vector, and map the ids back to the
@@ -30,8 +30,8 @@ class VectorIndex {
   /// The length every vector and query must have.
   final int dim;
 
-  /// A `QvacVectorIndexStorage` value; null after loading a 4-bit snapshot,
-  /// as in the JS SDK.
+  /// A `QvacVectorIndexStorage` value: the one it was created with, or the
+  /// one its snapshot was written with; null when the worker does not say.
   final String? storage;
   int _length;
   bool _disposed = false;
@@ -41,18 +41,34 @@ class VectorIndex {
 
   /// Creates an empty index. [storage] defaults to TurboVec 4-bit, which needs
   /// a [dim] divisible by 8 and at most 16384; `QvacVectorIndexStorage.F32`
-  /// takes any dimension.
-  static Future<VectorIndex> create(QvacApi api, {required int dim, String? storage}) async {
+  /// takes any dimension. [threads] (1 to 256, default 1) run its adds and
+  /// searches.
+  static Future<VectorIndex> create(QvacApi api, {required int dim, String? storage, int? threads}) async {
+    _checkThreads(threads);
     final reply = await _checked(
-      api.vectorIndex(operation: 'create', dim: dim, storage: storage ?? QvacVectorIndexStorage.TURBOVEC_Q4),
+      api.vectorIndex(
+        operation: 'create',
+        dim: dim,
+        storage: storage ?? QvacVectorIndexStorage.TURBOVEC_Q4,
+        threads: threads,
+      ),
       'create',
     );
     return VectorIndex._(api, reply);
   }
 
-  /// Loads a snapshot written by [write].
-  static Future<VectorIndex> load(QvacApi api, {required String path}) async =>
-      VectorIndex._(api, await _checked(api.vectorIndex(operation: 'load', path: path), 'load'));
+  /// Loads a snapshot written by [write] or [sync]. [threads] as in
+  /// [create]; a snapshot does not keep it.
+  static Future<VectorIndex> load(QvacApi api, {required String path, int? threads}) async {
+    _checkThreads(threads);
+    return VectorIndex._(api, await _checked(api.vectorIndex(operation: 'load', path: path, threads: threads), 'load'));
+  }
+
+  static void _checkThreads(int? threads) {
+    if (threads != null && (threads < 1 || threads > 256)) {
+      throw ArgumentError.value(threads, 'threads', 'must be from 1 to 256');
+    }
+  }
 
   /// Adds [vectors] under [ids] in one batch; returns the new [length]. Ids
   /// are unsigned 64-bit numbers, written as decimal strings or ints.
@@ -90,9 +106,22 @@ class VectorIndex {
     return [for (final b in reply['present'] as List) b as bool];
   }
 
-  /// Writes a checksummed snapshot to [path] (relative paths resolve under
-  /// the QVAC data folder) and returns the absolute path written.
-  Future<String> write(String path) async => (await _call('write', path: path))['path'] as String;
+  /// Writes a checksummed snapshot to [path], replacing any file there
+  /// (relative paths resolve under the QVAC data folder), and returns the
+  /// absolute path written. With [durability] `fast` a TurboVec index skips
+  /// disk flushes, at the risk of losing the snapshot in a power failure;
+  /// the default is `durable`.
+  Future<String> write(String path, {String? durability}) async {
+    if (durability != null && durability != 'durable' && durability != 'fast') {
+      throw ArgumentError.value(durability, 'durability', 'must be durable or fast');
+    }
+    return (await _call('write', path: path, durability: durability))['path'] as String;
+  }
+
+  /// Saves only what changed since this index last synced to [path] (the
+  /// first sync writes the whole file) and returns the absolute path. Needs
+  /// TurboVec storage, whose snapshots can be synced.
+  Future<String> sync(String path) async => (await _call('sync', path: path))['path'] as String;
 
   /// Frees the worker's memory. Safe to call twice.
   Future<void> dispose() async {
@@ -109,6 +138,7 @@ class VectorIndex {
     int? k,
     List<Object>? allowedIds,
     String? path,
+    String? durability,
   }) => _checked(
     _api.vectorIndex(
       operation: operation,
@@ -119,6 +149,7 @@ class VectorIndex {
       k: k,
       allowedIds: allowedIds,
       path: path,
+      durability: durability,
     ),
     operation,
   );
