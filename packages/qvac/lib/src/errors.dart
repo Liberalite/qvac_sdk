@@ -172,6 +172,22 @@ const _plain = <String, String>{
   'SESSION_GRANT_INVALID': 'This session asked for a permission that does not exist. Check the permission names.',
   'CAPABILITY_NOT_GRANTED': 'This session is not allowed to do that. Open a session with that permission.',
   'MODEL_LEASED': 'Another session is still using this model. Wait until it is done, then try again.',
+  'SESSION_LIMIT_EXCEEDED':
+      'This session already has as many requests running and waiting as it may. Wait for one to finish, then try again.',
+  // Sharing one runtime with another program (0.27.0).
+  'SESSION_ENDPOINT_UNAVAILABLE':
+      'Other programs cannot share on-device AI here: on a phone or in a browser only this app can use it. '
+      'Open a session inside this app instead.',
+  'SESSION_CONNECT_UNAVAILABLE':
+      'This device cannot connect to on-device AI that another program runs. Start on-device AI in this app instead.',
+  'SESSION_TOKEN_REJECTED':
+      'This session pass was already used, has expired, or is wrong. Ask the program that runs on-device AI for a new one.',
+  'ENDPOINT_CONNECT_FAILED':
+      'Could not connect to the program that runs on-device AI. Check that it is still running, then try again.',
+  'ENDPOINT_CONNECTION_LOST':
+      'The connection to the program that runs on-device AI was lost. Connect again to continue.',
+  'ENDPOINT_PROTOCOL_INCOMPATIBLE':
+      'This app and the program that runs on-device AI use different QVAC versions. Update one so they match.',
   'LIFECYCLE_OPERATION_BLOCKED': 'On-device AI is paused. Resume it, then try again.',
   'LIFECYCLE_SUSPEND_FAILED': 'On-device AI could not pause everything. Resume it, then try again.',
   'LIFECYCLE_RESUME_FAILED': 'On-device AI could not resume. Try resuming again.',

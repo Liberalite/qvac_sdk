@@ -1,8 +1,8 @@
 # Benchmarks
 
-All numbers were measured on 2026-12-08 between 19:30 and 21:20 (UTC+2) on one machine, except the section on the runtime inside the app (2026-12-09) and the two on the features that had no live test and on the smeared video (2026-12-10). They show that the Dart route adds no measurable cost; they are not a hardware comparison. Phone numbers do not exist yet: the Android and iOS sections have build and package numbers, and iOS a run on the simulator.
+All numbers were measured on 2026-12-08 between 19:30 and 21:20 (UTC+2) on one machine, except the section on the runtime inside the app (2026-12-09), the two on the features that had no live test and on the smeared video (2026-12-10), and the streaming speech row (2026-12-11). They show that the Dart route adds no measurable cost; they are not a hardware comparison. Phone numbers do not exist yet: the Android and iOS sections have build and package numbers, and iOS a run on the simulator.
 
-**Machine:** Apple M5 Max, 128 GB, macOS 26.7.3. **Software:** QVAC SDK 0.26.0, `@qvac/cli` 0.22.0, Bare 1.40.0, Dart 3.13.7, Flutter 3.47.9.
+**Machine:** Apple M5 Max, 128 GB, macOS 26.7.3. **Software:** QVAC SDK 0.26.0, `@qvac/cli` 0.22.0, Bare 1.40.0, Dart 3.13.7, Flutter 3.47.9; the section on QVAC 0.27.0 (2026-12-17) names its own.
 **Models:** Qwen3 4B Instruct 2507 Q4_K_M (2.5 GB GGUF), Qwen3 30B-A3B Instruct 2507 Q4_K_M (18.6 GB GGUF); for the 2026-12-10 section, the registry models it names.
 
 ## Dart talking to the worker directly
@@ -14,6 +14,26 @@ All numbers were measured on 2026-12-08 between 19:30 and 21:20 (UTC+2) on one m
 | CLI with the runtime from `install_runtime`, Qwen3 4B | not timed | 4,243 ms | 1 | 122.8 tok/s | 25 ms |
 
 Speed and first token are the worker's own `completionStats`. A one-token reply's speed figure is noise.
+
+## QVAC 0.27.0 (2026-12-17, 19:45 to 20:02, UTC+2)
+
+Same machine, Bare 1.40.0, Dart 3.13.7, Flutter 3.47.9; the 0.26.0 runtime measured the same evening for comparison. Chat model: Qwen3 4B Instruct 2507 Q4_K_M (2,497,281,120 bytes).
+
+| Run | 0.27.0 | 0.26.0, same evening |
+|---|---|---|
+| `example/qvac_chat.dart`, 3 runs: worker start | 518 to 535 ms | 501 to 518 ms |
+| model load (file already in the disk cache) | 424 to 429 ms | 428 to 430 ms |
+| speed, first token (the worker's `completionStats`) | 145.8 to 146.6 tok/s, 38 ms | 145.1 to 146.0 tok/s, 38 to 39 ms |
+| Worker from a `bundle_runtime` folder (214.3 MB, 38 add-ons), first start | 8,878 ms | 8,774 ms (first ever, 2026-12-08) |
+| Showcase, every screen of the macOS app on that folder | 13 of 13 screens in 65 s; chat 145.4 tok/s | |
+
+| New in 0.27.0 | Result |
+|---|---|
+| `qvac_share_runtime.dart`: a second Dart process redeems a pass with `connectSession` | connected in 15 ms and 16 ms (two runs), embedded on the first process's model, 2.65 s for the whole example |
+| `connectSession` in the same process (live test) | 6 ms |
+| `watchReadiness` while Qwen3 0.6B loads and unloads | completion ready at 519 ms; registered again, reason `unloaded`, at 541 ms |
+| Vector index: TurboVec 3-bit, 4 threads, 200 vectors of 64 | first `sync` 121,940 bytes; after one removal the next `sync` 4 to 5 ms |
+| Batch on Llama 3.2 1B, greedy: "Reply with the single word: alpha" | alone and in a batch of one: "Power"; beside a second prompt: "Genus". The same on the 0.26.0 runtime that evening |
 
 ## Live tests (`dart test -t live`)
 
@@ -31,6 +51,7 @@ Speed and first token are the worker's own `completionStats`. A one-token reply'
 | Worker from a `qvac bundle sdk` bundle, through the Dart bridge | first ever start 8,774 ms (cold disk and macOS first-run checks of the add-ons), then 263 ms and 265 ms |
 | Worker from installed `node_modules`, same session | 514 ms |
 | `assessModelFit` for `QWEN3_600M_INST_Q4`, no download | answers with a verdict |
+| Streaming speech (2026-12-11, 17:57 UTC+2): `textToSpeechStream`, Supertonic 3 Q4 (cached), voice F1 at 16 kHz, one sentence sent in 3 pieces | 3.10 s of audio in 1 chunk; first audio 523 ms, all 524 ms (about 5.9 times faster than real time); Whisper Tiny heard it back: "The Quick Brown Fox jumps over the lazy dog." |
 
 ## Phase 1: the runtime inside the app (2026-12-09, 06:15 to 06:35, UTC+2)
 

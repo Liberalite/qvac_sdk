@@ -26,7 +26,7 @@ buildscript {
 
 // Keep equal to supportedSdkVersion in packages/qvac/lib/src/io/runtime.dart
 // (a test in packages/qvac_sdk_android checks it).
-val qvacSdkVersion = "0.26.0"
+val qvacSdkVersion = "0.27.0"
 
 val qvacProfile = (findProperty("qvacAndroidProfile") as String?)?.trim()?.ifEmpty { null } ?: "llm"
 val qvacArtifact = when (qvacProfile) {
@@ -98,8 +98,9 @@ kotlin {
 
 dependencies {
     implementation("io.tether:$qvacArtifact:$qvacSdkVersion")
-    // The archive asks for `v0.2.+` of both; these are the newest tags published
-    // before QVAC 0.26.0 was released (2026-12-05), held exactly.
+    // The archive asks for `v0.2.+` of both, in 0.27.0 as in 0.26.0; these are
+    // the newest tags published before QVAC 0.26.0 was released (2026-12-05),
+    // held exactly (run on a phone with 0.26.0).
     implementation("com.github.holepunchto.bare-kit-kotlin:bare-kit-kotlin") { version { strictly("v0.2.10") } }
     implementation("com.github.holepunchto.bare-stow-host-kotlin:bare-stow-host-kotlin") { version { strictly("v0.2.3") } }
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

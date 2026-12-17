@@ -170,5 +170,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Contract files match their checksums
-        working-directory: contract/0.26.0
+        working-directory: contract/0.27.0
         run: sha256sum --check SHA256SUMS

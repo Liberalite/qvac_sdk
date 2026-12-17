@@ -110,7 +110,7 @@ class _QvacRuntimeViewState extends State<QvacRuntimeView> {
                 [
                   if (m.modelType.isNotEmpty) m.modelType,
                   if (m.handlers.isNotEmpty) 'answers ${m.handlers.join(', ')}',
-                  if (m.loadedAt case final t?) 'loaded ${TimeOfDay.fromDateTime(t).format(context)}',
+                  if (m.loadedAt case final t?) 'loaded ${TimeOfDay.fromDateTime(t.toLocal()).format(context)}',
                 ].join(' · '),
               ),
             ),

@@ -23,10 +23,10 @@ Uint8List line(Map<String, Object?> m) => utf8.encode('${jsonEncode(m)}\n');
 Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
-  group('generated from contract/0.26.0', () {
+  group('generated from contract/0.27.0', () {
     test('covers every method, model and constant', () {
-      expect(qvacContractVersion, '0.26.0');
-      expect(QvacMethod.values.length, 54);
+      expect(qvacContractVersion, '0.27.0');
+      expect(QvacMethod.values.length, 58);
       expect(QvacMethod.values.where((m) => m.callShape == QvacCallShape.duplex).map((m) => m.name), {
         'bciTranscribeStream',
         'completionOrchestrate',
@@ -34,7 +34,7 @@ void main() {
         'transcribeStream',
       });
       expect(QvacMethod.loadModel.hasProgress, isTrue);
-      expect(QvacModels.byName.length, 531);
+      expect(QvacModels.byName.length, 538);
       expect(QvacModelType.values, contains(ModelType.llm));
       expect(QvacVerbosity.DEBUG, 3);
       expect(qvacErrorCodes['registry']?['MODEL_NOT_FOUND'], 19003);
@@ -50,7 +50,7 @@ void main() {
     });
 
     test('the checked-in files match a fresh generation', () {
-      final fresh = generator.generate('../../contract/0.26.0');
+      final fresh = generator.generate('../../contract/0.27.0');
       String squash(String s) => s.replaceAll(RegExp(r'[\s,]+'), '');
       for (final entry in fresh.entries) {
         final onDisk = File('lib/src/generated/${entry.key}').readAsStringSync();

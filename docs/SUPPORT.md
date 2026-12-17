@@ -143,7 +143,7 @@ Set up a Mac once (needs Node.js; Xcode fetches Bare Kit on the first build):
 cd packages/qvac && dart run qvac:install_ios_runtime llm
 ```
 
-That writes the `QvacWorker` Swift package to `~/.qvac_sdk/ios/0.26.0`, where the plugin's `Package.swift` finds it; `QVAC_IOS_WORKER` points at another one. One profile per folder: run it again with `aio` to switch, then `flutter clean`. The plugin needs Flutter's Swift Package Manager support (on by default); there is no CocoaPods spec, because Bare Kit ships as a Swift package. An app built without the runtime still builds and runs, and `connectQvac` says the runtime is missing (`RUNTIME_NOT_FOUND`).
+That writes the `QvacWorker` Swift package to `~/.qvac_sdk/ios/<version>` (`0.27.0` now), where the plugin's `Package.swift` finds it; `QVAC_IOS_WORKER` points at another one. One profile per folder: run it again with `aio` to switch, then `flutter clean`. The plugin needs Flutter's Swift Package Manager support (on by default); there is no CocoaPods spec, because Bare Kit ships as a Swift package. An app built without the runtime still builds and runs, and `connectQvac` says the runtime is missing (`RUNTIME_NOT_FOUND`).
 
 Models live in `Library/Application Support/qvac/.qvac`, kept across launches and excluded from iCloud and computer backups. The worker is suspended when the app is hidden (30 s linger) and resumed when shown.
 

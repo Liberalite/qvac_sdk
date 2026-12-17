@@ -72,7 +72,7 @@ Everything below was read or run on 2026-12-08. If QVAC changes, start here and 
 | Finding | Check |
 |---|---|
 | 1, 3, 5 | the Dart host loads a model and streams a reply ([BENCHMARKS.md](BENCHMARKS.md)) |
-| 2 | `tool/export_contract.sh` and `contract/0.26.0/SHA256SUMS` |
+| 2 | `tool/export_contract.sh` and `contract/0.26.0/SHA256SUMS` (replaced by `contract/0.27.0` on 2026-12-17) |
 | Wire format | `tool/golden_vectors.mjs` output equals the vectors in `packages/qvac/test/wire_test.dart` |
 | 6 | a traced run: `ready` received, socket reset, process exit code 0 |
 | 7 | `Permission denied` on first spawn, fixed by `chmod +x` |

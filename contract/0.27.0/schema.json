@@ -83,7 +83,13 @@
           "$ref": "#/$defs/getModelInfo.request"
         },
         {
+          "$ref": "#/$defs/getReadiness.request"
+        },
+        {
           "$ref": "#/$defs/getRuntimeCapabilities.request"
+        },
+        {
+          "$ref": "#/$defs/getSessionUsage.request"
         },
         {
           "$ref": "#/$defs/getSystemResources.request"
@@ -96,6 +102,9 @@
         },
         {
           "$ref": "#/$defs/loggingStream.request"
+        },
+        {
+          "$ref": "#/$defs/mintSessionToken.request"
         },
         {
           "$ref": "#/$defs/modelRegistryGetModel.request"
@@ -162,6 +171,9 @@
         },
         {
           "$ref": "#/$defs/videoStream.request"
+        },
+        {
+          "$ref": "#/$defs/watchReadiness.request"
         },
         {
           "$ref": "#/$defs/worldSceneStream.request"
@@ -257,7 +269,13 @@
           "$ref": "#/$defs/getModelInfo.response"
         },
         {
+          "$ref": "#/$defs/getReadiness.response"
+        },
+        {
           "$ref": "#/$defs/getRuntimeCapabilities.response"
+        },
+        {
+          "$ref": "#/$defs/getSessionUsage.response"
         },
         {
           "$ref": "#/$defs/getSystemResources.response"
@@ -270,6 +288,9 @@
         },
         {
           "$ref": "#/$defs/loggingStream.response"
+        },
+        {
+          "$ref": "#/$defs/mintSessionToken.response"
         },
         {
           "$ref": "#/$defs/modelProgress.response"
@@ -339,6 +360,9 @@
         },
         {
           "$ref": "#/$defs/videoStream.response"
+        },
+        {
+          "$ref": "#/$defs/watchReadiness.response"
         },
         {
           "$ref": "#/$defs/worldSceneStream.response"
@@ -482,6 +506,10 @@
                           {
                             "type": "string",
                             "const": "vad"
+                          },
+                          {
+                            "type": "string",
+                            "const": "decision"
                           }
                         ]
                       }
@@ -2891,6 +2919,19 @@
                     "minimum": -1,
                     "maximum": 2147483647
                   },
+                  "reasoningEffort": {
+                    "description": "Reasoning effort level for this completion. Each model supports only some levels. Omit to use the model's default.",
+                    "type": "string",
+                    "enum": [
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max"
+                    ],
+                    "title": "BatchCompletionStreamRequestPromptsItemGenerationParamsReasoningEffort"
+                  },
                   "toolChoice": {
                     "description": "Controls tool calling for a request that declares `tools`, in the OpenAI style. `\"auto\"` (default) lets the model decide and constrains output to the tool-call grammar only once it starts a call; `\"required\"` forces a tool call; `\"none\"` leaves the tool definitions in the prompt but disables the tool-call grammar; any other value names one declared tool and forces a call to it. `\"required\"` and a tool name are rejected when the request declares no tools, and fail the request rather than answering in prose when the model cannot honour them. Only honoured by llama.cpp-backed models; other backends ignore it.",
                     "type": "string",
@@ -3148,7 +3189,8 @@
             "qwen35",
             "gemma4",
             "dsml",
-            "inkling"
+            "inkling",
+            "glm"
           ],
           "title": "BatchCompletionStreamRequestToolDialect"
         },
@@ -5549,6 +5591,12 @@
               "minimum": -1,
               "maximum": 2147483647
             },
+            "reasoningEffort": {
+              "description": "Reasoning effort level for this completion. Each model supports only some levels. Omit to use the model's default.",
+              "type": "string",
+              "enum": ["minimal", "low", "medium", "high", "xhigh", "max"],
+              "title": "CompletionOrchestrateRequestGenerationParamsReasoningEffort"
+            },
             "toolChoice": {
               "description": "Controls tool calling for a request that declares `tools`, in the OpenAI style. `\"auto\"` (default) lets the model decide and constrains output to the tool-call grammar only once it starts a call; `\"required\"` forces a tool call; `\"none\"` leaves the tool definitions in the prompt but disables the tool-call grammar; any other value names one declared tool and forces a call to it. `\"required\"` and a tool name are rejected when the request declares no tools, and fail the request rather than answering in prose when the model cannot honour them. Only honoured by llama.cpp-backed models; other backends ignore it.",
               "type": "string",
@@ -5582,7 +5630,8 @@
             "qwen35",
             "gemma4",
             "dsml",
-            "inkling"
+            "inkling",
+            "glm"
           ],
           "title": "CompletionOrchestrateRequestToolDialect"
         },
@@ -6373,6 +6422,12 @@
               "minimum": -1,
               "maximum": 2147483647
             },
+            "reasoningEffort": {
+              "description": "Reasoning effort level for this completion. Each model supports only some levels. Omit to use the model's default.",
+              "type": "string",
+              "enum": ["minimal", "low", "medium", "high", "xhigh", "max"],
+              "title": "CompletionStreamRequestGenerationParamsReasoningEffort"
+            },
             "toolChoice": {
               "description": "Controls tool calling for a request that declares `tools`, in the OpenAI style. `\"auto\"` (default) lets the model decide and constrains output to the tool-call grammar only once it starts a call; `\"required\"` forces a tool call; `\"none\"` leaves the tool definitions in the prompt but disables the tool-call grammar; any other value names one declared tool and forces a call to it. `\"required\"` and a tool name are rejected when the request declares no tools, and fail the request rather than answering in prose when the model cannot honour them. Only honoured by llama.cpp-backed models; other backends ignore it.",
               "type": "string",
@@ -6406,7 +6461,8 @@
             "qwen35",
             "gemma4",
             "dsml",
-            "inkling"
+            "inkling",
+            "glm"
           ],
           "title": "CompletionStreamRequestToolDialect"
         },
@@ -7341,8 +7397,15 @@
     "constants.VectorIndexStorage": {
       "title": "VectorIndexStorage",
       "type": "string",
-      "enum": ["f32", "q8", "q4", "turbovec-q4", "turbovec-q2"],
-      "x-enum-varnames": ["F32", "Q8", "Q4", "TURBOVEC_Q4", "TURBOVEC_Q2"]
+      "enum": ["f32", "q8", "q4", "turbovec-q4", "turbovec-q3", "turbovec-q2"],
+      "x-enum-varnames": [
+        "F32",
+        "Q8",
+        "Q4",
+        "TURBOVEC_Q4",
+        "TURBOVEC_Q3",
+        "TURBOVEC_Q2"
+      ]
     },
     "constants.Verbosity": {
       "title": "Verbosity",
@@ -7366,48 +7429,51 @@
                   {
                     "type": "object",
                     "properties": {
-                      "instructions": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {},
-                            "title": "DecideSingleRequestQuestionsValueChoiceInstructions"
-                          },
-                          {
-                            "type": "array",
-                            "items": {}
-                          }
-                        ]
-                      },
-                      "optionOrder": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
                       "type": {
                         "type": "string",
                         "const": "choice"
                       },
-                      "criteria": {
+                      "instructions": {
+                        "description": "What the question asks. Most models require it. vllm-d3 and h2o-lightning have a default, and openbmb-minicpm-ocr-jev rejects it because its prompt carries one fixed question.",
                         "anyOf": [
                           {
-                            "type": "array",
-                            "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {},
+                                "title": "DecideSingleRequestQuestionsValueChoiceInstructions"
+                              },
+                              {
+                                "type": "array",
+                                "items": {}
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "criteria": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
                               "anyOf": [
                                 {
                                   "type": "string"
@@ -7417,53 +7483,31 @@
                                 },
                                 {
                                   "type": "boolean"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {
-                              "anyOf": [
-                                {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "number"
-                                    },
-                                    {
-                                      "type": "boolean"
-                                    },
-                                    {
-                                      "type": "object",
-                                      "propertyNames": {
-                                        "type": "string"
-                                      },
-                                      "additionalProperties": {},
-                                      "title": "DecideSingleRequestQuestionsValueChoiceCriteriaValue"
-                                    },
-                                    {
-                                      "type": "array",
-                                      "items": {}
-                                    }
-                                  ]
                                 },
                                 {
-                                  "type": "null"
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {},
+                                  "title": "DecideSingleRequestQuestionsValueChoiceCriteriaValue"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {}
                                 }
                               ]
                             },
-                            "title": "DecideSingleRequestQuestionsValueChoiceCriteria"
-                          }
-                        ]
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": "Option key to its description. Null shows the key alone.",
+                        "title": "DecideSingleRequestQuestionsValueChoiceCriteria"
                       }
                     },
-                    "required": ["instructions", "type", "criteria"],
+                    "required": ["type", "criteria"],
                     "additionalProperties": false,
                     "x-strict": true,
                     "title": "DecideSingleRequestQuestionsValueChoice"
@@ -7471,42 +7515,42 @@
                   {
                     "type": "object",
                     "properties": {
-                      "instructions": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {},
-                            "title": "DecideSingleRequestQuestionsValueScoreInstructions"
-                          },
-                          {
-                            "type": "array",
-                            "items": {}
-                          }
-                        ]
-                      },
-                      "optionOrder": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
                       "type": {
                         "type": "string",
                         "const": "score"
+                      },
+                      "instructions": {
+                        "description": "What the question asks. Most models require it. vllm-d3 and h2o-lightning have a default, and openbmb-minicpm-ocr-jev rejects it because its prompt carries one fixed question.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {},
+                                "title": "DecideSingleRequestQuestionsValueScoreInstructions"
+                              },
+                              {
+                                "type": "array",
+                                "items": {}
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "criteria": {
                         "type": "array",
@@ -7534,10 +7578,11 @@
                               "items": {}
                             }
                           ]
-                        }
+                        },
+                        "description": "Level descriptions, lowest first. The model's `scoreLevels` bounds how many it takes."
                       }
                     },
-                    "required": ["instructions", "type", "criteria"],
+                    "required": ["type", "criteria"],
                     "additionalProperties": false,
                     "x-strict": true,
                     "title": "DecideSingleRequestQuestionsValueScore"
@@ -7545,42 +7590,42 @@
                   {
                     "type": "object",
                     "properties": {
-                      "instructions": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {},
-                            "title": "DecideSingleRequestQuestionsValueNoulInstructions"
-                          },
-                          {
-                            "type": "array",
-                            "items": {}
-                          }
-                        ]
-                      },
-                      "optionOrder": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
                       "type": {
                         "type": "string",
                         "const": "noul"
+                      },
+                      "instructions": {
+                        "description": "What the question asks. Most models require it. vllm-d3 and h2o-lightning have a default, and openbmb-minicpm-ocr-jev rejects it because its prompt carries one fixed question.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {},
+                                "title": "DecideSingleRequestQuestionsValueNoulInstructions"
+                              },
+                              {
+                                "type": "array",
+                                "items": {}
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "criteria": {
                         "anyOf": [
@@ -7660,24 +7705,9 @@
                             "type": "null"
                           }
                         ]
-                      },
-                      "labels": {
-                        "type": "object",
-                        "properties": {
-                          "false": {
-                            "type": "string"
-                          },
-                          "true": {
-                            "type": "string"
-                          }
-                        },
-                        "required": ["false", "true"],
-                        "additionalProperties": false,
-                        "x-strict": true,
-                        "title": "DecideSingleRequestQuestionsValueNoulLabels"
                       }
                     },
-                    "required": ["instructions", "type"],
+                    "required": ["type"],
                     "additionalProperties": false,
                     "x-strict": true,
                     "title": "DecideSingleRequestQuestionsValueNoul"
@@ -7687,40 +7717,44 @@
               "description": "Question ID to decision question.",
               "title": "DecideSingleRequestQuestions"
             },
-            "maxLen": {
-              "description": "Token budget per sequence; unset uses the checkpoint budget.",
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991
-            },
-            "headMaxLen": {
-              "description": "Token budget for each question and its options; unset uses the checkpoint budget.",
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991
+            "files": {
+              "description": "Images or audio clips as data URLs, sent with every state. Needs a model loaded with `projectionModelSrc` whose `images` or `audio` capability is true.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "starts_with",
+                "pattern": "^data:.*"
+              }
             },
             "state": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {},
+                      "title": "DecideSingleRequestState"
+                    },
+                    {
+                      "type": "array",
+                      "items": {}
+                    }
+                  ]
                 },
                 {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {},
-                  "title": "DecideSingleRequestState"
-                },
-                {
-                  "type": "array",
-                  "items": {}
+                  "type": "null"
                 }
               ]
             },
@@ -7792,48 +7826,51 @@
                   {
                     "type": "object",
                     "properties": {
-                      "instructions": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {},
-                            "title": "DecideBatchRequestQuestionsValueChoiceInstructions"
-                          },
-                          {
-                            "type": "array",
-                            "items": {}
-                          }
-                        ]
-                      },
-                      "optionOrder": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
                       "type": {
                         "type": "string",
                         "const": "choice"
                       },
-                      "criteria": {
+                      "instructions": {
+                        "description": "What the question asks. Most models require it. vllm-d3 and h2o-lightning have a default, and openbmb-minicpm-ocr-jev rejects it because its prompt carries one fixed question.",
                         "anyOf": [
                           {
-                            "type": "array",
-                            "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {},
+                                "title": "DecideBatchRequestQuestionsValueChoiceInstructions"
+                              },
+                              {
+                                "type": "array",
+                                "items": {}
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "criteria": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
                               "anyOf": [
                                 {
                                   "type": "string"
@@ -7843,53 +7880,31 @@
                                 },
                                 {
                                   "type": "boolean"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {
-                              "anyOf": [
-                                {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "number"
-                                    },
-                                    {
-                                      "type": "boolean"
-                                    },
-                                    {
-                                      "type": "object",
-                                      "propertyNames": {
-                                        "type": "string"
-                                      },
-                                      "additionalProperties": {},
-                                      "title": "DecideBatchRequestQuestionsValueChoiceCriteriaValue"
-                                    },
-                                    {
-                                      "type": "array",
-                                      "items": {}
-                                    }
-                                  ]
                                 },
                                 {
-                                  "type": "null"
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {},
+                                  "title": "DecideBatchRequestQuestionsValueChoiceCriteriaValue"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {}
                                 }
                               ]
                             },
-                            "title": "DecideBatchRequestQuestionsValueChoiceCriteria"
-                          }
-                        ]
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": "Option key to its description. Null shows the key alone.",
+                        "title": "DecideBatchRequestQuestionsValueChoiceCriteria"
                       }
                     },
-                    "required": ["instructions", "type", "criteria"],
+                    "required": ["type", "criteria"],
                     "additionalProperties": false,
                     "x-strict": true,
                     "title": "DecideBatchRequestQuestionsValueChoice"
@@ -7897,42 +7912,42 @@
                   {
                     "type": "object",
                     "properties": {
-                      "instructions": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {},
-                            "title": "DecideBatchRequestQuestionsValueScoreInstructions"
-                          },
-                          {
-                            "type": "array",
-                            "items": {}
-                          }
-                        ]
-                      },
-                      "optionOrder": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
                       "type": {
                         "type": "string",
                         "const": "score"
+                      },
+                      "instructions": {
+                        "description": "What the question asks. Most models require it. vllm-d3 and h2o-lightning have a default, and openbmb-minicpm-ocr-jev rejects it because its prompt carries one fixed question.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {},
+                                "title": "DecideBatchRequestQuestionsValueScoreInstructions"
+                              },
+                              {
+                                "type": "array",
+                                "items": {}
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "criteria": {
                         "type": "array",
@@ -7960,10 +7975,11 @@
                               "items": {}
                             }
                           ]
-                        }
+                        },
+                        "description": "Level descriptions, lowest first. The model's `scoreLevels` bounds how many it takes."
                       }
                     },
-                    "required": ["instructions", "type", "criteria"],
+                    "required": ["type", "criteria"],
                     "additionalProperties": false,
                     "x-strict": true,
                     "title": "DecideBatchRequestQuestionsValueScore"
@@ -7971,42 +7987,42 @@
                   {
                     "type": "object",
                     "properties": {
-                      "instructions": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {},
-                            "title": "DecideBatchRequestQuestionsValueNoulInstructions"
-                          },
-                          {
-                            "type": "array",
-                            "items": {}
-                          }
-                        ]
-                      },
-                      "optionOrder": {
-                        "type": "array",
-                        "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
                       "type": {
                         "type": "string",
                         "const": "noul"
+                      },
+                      "instructions": {
+                        "description": "What the question asks. Most models require it. vllm-d3 and h2o-lightning have a default, and openbmb-minicpm-ocr-jev rejects it because its prompt carries one fixed question.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {},
+                                "title": "DecideBatchRequestQuestionsValueNoulInstructions"
+                              },
+                              {
+                                "type": "array",
+                                "items": {}
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "criteria": {
                         "anyOf": [
@@ -8086,24 +8102,9 @@
                             "type": "null"
                           }
                         ]
-                      },
-                      "labels": {
-                        "type": "object",
-                        "properties": {
-                          "false": {
-                            "type": "string"
-                          },
-                          "true": {
-                            "type": "string"
-                          }
-                        },
-                        "required": ["false", "true"],
-                        "additionalProperties": false,
-                        "x-strict": true,
-                        "title": "DecideBatchRequestQuestionsValueNoulLabels"
                       }
                     },
-                    "required": ["instructions", "type"],
+                    "required": ["type"],
                     "additionalProperties": false,
                     "x-strict": true,
                     "title": "DecideBatchRequestQuestionsValueNoul"
@@ -8113,45 +8114,50 @@
               "description": "Question ID to decision question.",
               "title": "DecideBatchRequestQuestions"
             },
-            "maxLen": {
-              "description": "Token budget per sequence; unset uses the checkpoint budget.",
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991
-            },
-            "headMaxLen": {
-              "description": "Token budget for each question and its options; unset uses the checkpoint budget.",
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991
+            "files": {
+              "description": "Images or audio clips as data URLs, sent with every state. Needs a model loaded with `projectionModelSrc` whose `images` or `audio` capability is true.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "starts_with",
+                "pattern": "^data:.*"
+              }
             },
             "states": {
               "type": "array",
               "items": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "title": "DecideBatchRequestStatesItem"
+                      },
+                      {
+                        "type": "array",
+                        "items": {}
+                      }
+                    ]
                   },
                   {
-                    "type": "number"
-                  },
-                  {
-                    "type": "boolean"
-                  },
-                  {
-                    "type": "object",
-                    "propertyNames": {
-                      "type": "string"
-                    },
-                    "additionalProperties": {},
-                    "title": "DecideBatchRequestStatesItem"
-                  },
-                  {
-                    "type": "array",
-                    "items": {}
+                    "type": "null"
                   }
                 ]
-              }
+              },
+              "description": "States answered with the same questions in one run, batched over the slots."
             },
             "modelId": {
               "type": "string",
@@ -8236,40 +8242,13 @@
                       {
                         "type": "object",
                         "properties": {
-                          "answerConfidence": {
-                            "type": "number"
-                          },
-                          "confidence": {
-                            "type": "number"
-                          },
-                          "action": {
-                            "type": "object",
-                            "properties": {
-                              "actProbability": {
-                                "type": "number",
-                                "description": "Currently unreliable; do not use to trigger actions."
-                              }
-                            },
-                            "required": ["actProbability"],
-                            "additionalProperties": false,
-                            "title": "DecideResponseResultAnswersValueChoiceAction"
-                          },
                           "type": {
                             "type": "string",
                             "const": "choice"
                           },
                           "choice": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "boolean"
-                              }
-                            ]
+                            "type": "string",
+                            "description": "The most probable option key."
                           },
                           "probabilities": {
                             "type": "object",
@@ -8280,15 +8259,16 @@
                               "type": "number"
                             },
                             "title": "DecideResponseResultAnswersValueChoiceProbabilities"
+                          },
+                          "confidence": {
+                            "type": "number"
                           }
                         },
                         "required": [
-                          "answerConfidence",
-                          "confidence",
-                          "action",
                           "type",
                           "choice",
-                          "probabilities"
+                          "probabilities",
+                          "confidence"
                         ],
                         "additionalProperties": false,
                         "title": "DecideResponseResultAnswersValueChoice"
@@ -8296,39 +8276,21 @@
                       {
                         "type": "object",
                         "properties": {
-                          "answerConfidence": {
-                            "type": "number"
-                          },
-                          "confidence": {
-                            "type": "number"
-                          },
-                          "action": {
-                            "type": "object",
-                            "properties": {
-                              "actProbability": {
-                                "type": "number",
-                                "description": "Currently unreliable; do not use to trigger actions."
-                              }
-                            },
-                            "required": ["actProbability"],
-                            "additionalProperties": false,
-                            "title": "DecideResponseResultAnswersValueScoreAction"
-                          },
                           "type": {
                             "type": "string",
                             "const": "score"
                           },
                           "score": {
-                            "type": "number"
+                            "type": "number",
+                            "description": "The expected level, or the median level when the model's `score` capability is `median_level`."
                           },
                           "legend": {
                             "type": "object",
                             "propertyNames": {
                               "type": "string"
                             },
-                            "additionalProperties": {
-                              "type": "string"
-                            },
+                            "additionalProperties": {},
+                            "description": "Level index to its description, as the model read it.",
                             "title": "DecideResponseResultAnswersValueScoreLegend"
                           },
                           "probabilities": {
@@ -8340,16 +8302,17 @@
                               "type": "number"
                             },
                             "title": "DecideResponseResultAnswersValueScoreProbabilities"
+                          },
+                          "confidence": {
+                            "type": "number"
                           }
                         },
                         "required": [
-                          "answerConfidence",
-                          "confidence",
-                          "action",
                           "type",
                           "score",
                           "legend",
-                          "probabilities"
+                          "probabilities",
+                          "confidence"
                         ],
                         "additionalProperties": false,
                         "title": "DecideResponseResultAnswersValueScore"
@@ -8357,39 +8320,16 @@
                       {
                         "type": "object",
                         "properties": {
-                          "answerConfidence": {
-                            "type": "number"
-                          },
-                          "confidence": {
-                            "type": "number"
-                          },
-                          "action": {
-                            "type": "object",
-                            "properties": {
-                              "actProbability": {
-                                "type": "number",
-                                "description": "Currently unreliable; do not use to trigger actions."
-                              }
-                            },
-                            "required": ["actProbability"],
-                            "additionalProperties": false,
-                            "title": "DecideResponseResultAnswersValueNoulAction"
-                          },
                           "type": {
                             "type": "string",
                             "const": "noul"
                           },
                           "noul": {
-                            "type": "number"
+                            "type": "number",
+                            "description": "The probability of true, or the normalized expected rating when the model's `noul` capability is `expected_rating`."
                           }
                         },
-                        "required": [
-                          "answerConfidence",
-                          "confidence",
-                          "action",
-                          "type",
-                          "noul"
-                        ],
+                        "required": ["type", "noul"],
                         "additionalProperties": false,
                         "title": "DecideResponseResultAnswersValueNoul"
                       }
@@ -8405,62 +8345,9 @@
                     },
                     "outputTokens": {
                       "type": "number"
-                    },
-                    "stateTokens": {
-                      "type": "number"
-                    },
-                    "stateTokensDropped": {
-                      "type": "number"
-                    },
-                    "truncated": {
-                      "type": "boolean"
-                    },
-                    "truncatedQuestions": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "options": {
-                      "type": "object",
-                      "propertyNames": {
-                        "type": "string"
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "properties": {
-                          "total": {
-                            "type": "number"
-                          },
-                          "distinct": {
-                            "type": "number"
-                          },
-                          "tokensPerOption": {
-                            "anyOf": [
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          }
-                        },
-                        "required": ["total", "distinct", "tokensPerOption"],
-                        "additionalProperties": false,
-                        "title": "DecideResponseResultUsageOptionsValue"
-                      },
-                      "title": "DecideResponseResultUsageOptions"
                     }
                   },
-                  "required": [
-                    "inputTokens",
-                    "outputTokens",
-                    "stateTokens",
-                    "stateTokensDropped",
-                    "truncated",
-                    "truncatedQuestions"
-                  ],
+                  "required": ["inputTokens", "outputTokens"],
                   "additionalProperties": false,
                   "title": "DecideResponseResultUsage"
                 }
@@ -8487,40 +8374,13 @@
                         {
                           "type": "object",
                           "properties": {
-                            "answerConfidence": {
-                              "type": "number"
-                            },
-                            "confidence": {
-                              "type": "number"
-                            },
-                            "action": {
-                              "type": "object",
-                              "properties": {
-                                "actProbability": {
-                                  "type": "number",
-                                  "description": "Currently unreliable; do not use to trigger actions."
-                                }
-                              },
-                              "required": ["actProbability"],
-                              "additionalProperties": false,
-                              "title": "DecideResponseResultItemAnswersValueChoiceAction"
-                            },
                             "type": {
                               "type": "string",
                               "const": "choice"
                             },
                             "choice": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "number"
-                                },
-                                {
-                                  "type": "boolean"
-                                }
-                              ]
+                              "type": "string",
+                              "description": "The most probable option key."
                             },
                             "probabilities": {
                               "type": "object",
@@ -8531,15 +8391,16 @@
                                 "type": "number"
                               },
                               "title": "DecideResponseResultItemAnswersValueChoiceProbabilities"
+                            },
+                            "confidence": {
+                              "type": "number"
                             }
                           },
                           "required": [
-                            "answerConfidence",
-                            "confidence",
-                            "action",
                             "type",
                             "choice",
-                            "probabilities"
+                            "probabilities",
+                            "confidence"
                           ],
                           "additionalProperties": false,
                           "title": "DecideResponseResultItemAnswersValueChoice"
@@ -8547,39 +8408,21 @@
                         {
                           "type": "object",
                           "properties": {
-                            "answerConfidence": {
-                              "type": "number"
-                            },
-                            "confidence": {
-                              "type": "number"
-                            },
-                            "action": {
-                              "type": "object",
-                              "properties": {
-                                "actProbability": {
-                                  "type": "number",
-                                  "description": "Currently unreliable; do not use to trigger actions."
-                                }
-                              },
-                              "required": ["actProbability"],
-                              "additionalProperties": false,
-                              "title": "DecideResponseResultItemAnswersValueScoreAction"
-                            },
                             "type": {
                               "type": "string",
                               "const": "score"
                             },
                             "score": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "The expected level, or the median level when the model's `score` capability is `median_level`."
                             },
                             "legend": {
                               "type": "object",
                               "propertyNames": {
                                 "type": "string"
                               },
-                              "additionalProperties": {
-                                "type": "string"
-                              },
+                              "additionalProperties": {},
+                              "description": "Level index to its description, as the model read it.",
                               "title": "DecideResponseResultItemAnswersValueScoreLegend"
                             },
                             "probabilities": {
@@ -8591,16 +8434,17 @@
                                 "type": "number"
                               },
                               "title": "DecideResponseResultItemAnswersValueScoreProbabilities"
+                            },
+                            "confidence": {
+                              "type": "number"
                             }
                           },
                           "required": [
-                            "answerConfidence",
-                            "confidence",
-                            "action",
                             "type",
                             "score",
                             "legend",
-                            "probabilities"
+                            "probabilities",
+                            "confidence"
                           ],
                           "additionalProperties": false,
                           "title": "DecideResponseResultItemAnswersValueScore"
@@ -8608,39 +8452,16 @@
                         {
                           "type": "object",
                           "properties": {
-                            "answerConfidence": {
-                              "type": "number"
-                            },
-                            "confidence": {
-                              "type": "number"
-                            },
-                            "action": {
-                              "type": "object",
-                              "properties": {
-                                "actProbability": {
-                                  "type": "number",
-                                  "description": "Currently unreliable; do not use to trigger actions."
-                                }
-                              },
-                              "required": ["actProbability"],
-                              "additionalProperties": false,
-                              "title": "DecideResponseResultItemAnswersValueNoulAction"
-                            },
                             "type": {
                               "type": "string",
                               "const": "noul"
                             },
                             "noul": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "The probability of true, or the normalized expected rating when the model's `noul` capability is `expected_rating`."
                             }
                           },
-                          "required": [
-                            "answerConfidence",
-                            "confidence",
-                            "action",
-                            "type",
-                            "noul"
-                          ],
+                          "required": ["type", "noul"],
                           "additionalProperties": false,
                           "title": "DecideResponseResultItemAnswersValueNoul"
                         }
@@ -8656,62 +8477,9 @@
                       },
                       "outputTokens": {
                         "type": "number"
-                      },
-                      "stateTokens": {
-                        "type": "number"
-                      },
-                      "stateTokensDropped": {
-                        "type": "number"
-                      },
-                      "truncated": {
-                        "type": "boolean"
-                      },
-                      "truncatedQuestions": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      },
-                      "options": {
-                        "type": "object",
-                        "propertyNames": {
-                          "type": "string"
-                        },
-                        "additionalProperties": {
-                          "type": "object",
-                          "properties": {
-                            "total": {
-                              "type": "number"
-                            },
-                            "distinct": {
-                              "type": "number"
-                            },
-                            "tokensPerOption": {
-                              "anyOf": [
-                                {
-                                  "type": "number"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            }
-                          },
-                          "required": ["total", "distinct", "tokensPerOption"],
-                          "additionalProperties": false,
-                          "title": "DecideResponseResultItemUsageOptionsValue"
-                        },
-                        "title": "DecideResponseResultItemUsageOptions"
                       }
                     },
-                    "required": [
-                      "inputTokens",
-                      "outputTokens",
-                      "stateTokens",
-                      "stateTokensDropped",
-                      "truncated",
-                      "truncatedQuestions"
-                    ],
+                    "required": ["inputTokens", "outputTokens"],
                     "additionalProperties": false,
                     "title": "DecideResponseResultItemUsage"
                   }
@@ -8974,6 +8742,12 @@
           "minLength": 1,
           "contentEncoding": "base64"
         },
+        "initImageMode": {
+          "description": "How initImage conditions the generation; requires initImage. 'initial' noises the image by `strength` and denoises it (SDEdit), which opts FLUX.2 in to the SD-style edit; with a Core ML denoiser it runs on the text-to-image export at the output size. 'reference' selects reference conditioning on a model that supports it; with a Core ML denoiser it needs a reference export at the output size. Either mode keeps the requested width and height; omitted ones come from the image. When omitted, the model's own default applies: reference conditioning for FLUX.2, FLUX.3, Qwen-Image-2.1 and Fibo, SDEdit otherwise.",
+          "type": "string",
+          "enum": ["initial", "reference"],
+          "title": "DiffusionStreamRequestInitImageMode"
+        },
         "initImages": {
           "description": "Ordered base64-encoded PNG/JPEG references for models with reference editing, including FLUX.2, FLUX.3, Qwen-Image-2.1 and Fibo 2.0 Edit Turbo. Native model detection validates support. FLUX.3, Qwen-Image-2.1 and Fibo do not need FLUX.2 @imageN tags or a prediction override; Qwen-Image-2.1 and Fibo require projectionModelSrc, and Qwen-Image-2.1 preserves alpha. Mutually exclusive with initImage.",
           "minItems": 1,
@@ -8999,7 +8773,7 @@
           "pattern": "^(\\/|[A-Za-z]:[\\\\/]|\\\\\\\\)"
         },
         "strength": {
-          "description": "img2img denoising strength for SD/SDXL SDEdit. Does not control reference-editing strength for FLUX.2, FLUX.3, Qwen-Image-2.1 or Fibo; these models start the target from noise.",
+          "description": "img2img denoising strength for SDEdit: SD/SDXL, and FLUX.2 with initImageMode: 'initial'. Does not control reference-editing strength for FLUX.2, FLUX.3, Qwen-Image-2.1 or Fibo; these models start the target from noise.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -11320,7 +11094,8 @@
                 "qwen35",
                 "gemma4",
                 "dsml",
-                "inkling"
+                "inkling",
+                "glm"
               ],
               "title": "LoadedModelInfoToolDialect"
             },
@@ -11329,6 +11104,103 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
+            },
+            "decision": {
+              "description": "What a loaded decision model accepts and what its answers mean. Present for `llamacpp-decision` models unless the addon fails to report it.",
+              "type": "object",
+              "properties": {
+                "decisionType": {
+                  "type": "string",
+                  "description": "Upstream decision type, such as `laya`, `openjev` or `lev`."
+                },
+                "noul": {
+                  "type": "string",
+                  "enum": ["probability", "expected_rating", "unknown"],
+                  "description": "What a `noul` answer means: the probability of true, or the expected rating normalized to 0..1. `unknown` for a decision type the addon does not list; treat its `noul` as neither.",
+                  "title": "DecisionModelInfoNoul"
+                },
+                "joint": {
+                  "type": "boolean",
+                  "description": "Whether the model answers all questions in one prompt."
+                },
+                "sharedPrefix": {
+                  "type": "boolean"
+                },
+                "images": {
+                  "type": "boolean",
+                  "description": "Whether requests may carry images in `files`."
+                },
+                "audio": {
+                  "type": "boolean",
+                  "description": "Whether requests may carry audio in `files`."
+                },
+                "scoreLevels": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["min", "max"],
+                      "additionalProperties": false,
+                      "title": "DecisionModelInfoScoreLevels"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "How many levels a score question may have. Null when the model takes none."
+                },
+                "score": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["expected_level", "median_level"],
+                      "title": "DecisionModelInfoScore"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What a score answer is. Null when the model takes no score questions."
+                },
+                "maxJsonDepth": {
+                  "type": "number",
+                  "description": "Deepest nesting a state, instructions or criterion may have."
+                },
+                "ctxSize": {
+                  "type": "number",
+                  "description": "Loaded context size in tokens."
+                },
+                "maxInputTokens": {
+                  "type": "number",
+                  "description": "Longest input a request can have: a state with one question and its options. A non-causal model (Laya) rejects a longer one. A causal model may still fit one when fewer slots are busy."
+                },
+                "model": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "decisionType",
+                "noul",
+                "joint",
+                "sharedPrefix",
+                "images",
+                "audio",
+                "scoreLevels",
+                "score",
+                "maxJsonDepth",
+                "ctxSize",
+                "maxInputTokens",
+                "model"
+              ],
+              "additionalProperties": false,
+              "title": "DecisionModelInfo"
             },
             "fitProbe": {
               "description": "Outcome of the engine fitter's check that ran ahead of this load. Absent when the load set `modelFitPolicy: 'off'`.",
@@ -11568,6 +11440,7 @@
                 "parakeet",
                 "moss-transcribe",
                 "embeddings",
+                "decision",
                 "nmt",
                 "vad",
                 "tts",
@@ -11681,6 +11554,193 @@
       "required": ["type", "modelInfo"],
       "additionalProperties": false
     },
+    "getReadiness.request": {
+      "title": "GetReadinessRequest",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "getReadiness"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the caller session this request belongs to. Omitted for requests made by the runtime owner."
+        }
+      },
+      "required": ["type"]
+    },
+    "getReadiness.response": {
+      "title": "GetReadinessResponse",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "getReadiness"
+        },
+        "readiness": {
+          "type": "object",
+          "properties": {
+            "runtime": {
+              "type": "object",
+              "properties": {
+                "runtimeId": {
+                  "type": "string",
+                  "description": "Identity of this runtime instance, new each time a runtime starts. A model or snapshot with a different `runtimeId` describes an earlier runtime and is no longer valid."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "suspending",
+                    "suspended",
+                    "resuming",
+                    "stopped"
+                  ],
+                  "description": "Lifecycle state. Work runs only while `active`; while suspended no capability is ready. `stopped` is reported only by `@qvac/sdk`, in the last state of a watch whose worker ended; the next call starts a runtime with a new `runtimeId`.",
+                  "title": "GetReadinessResponseReadinessRuntimeState"
+                },
+                "reason": {
+                  "description": "Why the runtime stopped. Set only when `stopped`.",
+                  "type": "string",
+                  "enum": [
+                    "load-failed",
+                    "load-cancelled",
+                    "unloaded",
+                    "runtime-crashed",
+                    "runtime-shutdown"
+                  ],
+                  "title": "GetReadinessResponseReadinessRuntimeReason"
+                },
+                "errorCode": {
+                  "description": "QVAC error code of the error that ended the runtime, when it had one.",
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["runtimeId", "state"],
+              "additionalProperties": false,
+              "title": "GetReadinessResponseReadinessRuntime"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Capability contract ID, as `getRuntimeCapabilities` reports it."
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Major version of the contract."
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": ["registered", "ready"],
+                    "description": "`registered`: a plugin declares the contract, but no loaded model of that plugin is ready to run it. `ready`: the runtime is active and at least one loaded model provides the contract, so its native addon, model files and device resources were prepared.",
+                    "title": "GetReadinessResponseReadinessCapabilitiesItemState"
+                  },
+                  "modelIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Loaded models whose plugin provides this contract. Empty unless `ready`."
+                  },
+                  "reason": {
+                    "description": "Reason of the most recent model of this contract that failed to load or was lost. Absent when ready, and while a model of this contract is loaded or unloading.",
+                    "type": "string",
+                    "enum": [
+                      "load-failed",
+                      "load-cancelled",
+                      "unloaded",
+                      "runtime-crashed",
+                      "runtime-shutdown"
+                    ],
+                    "title": "GetReadinessResponseReadinessCapabilitiesItemReason"
+                  },
+                  "errorCode": {
+                    "description": "QVAC error code of that failure, when it had one.",
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["id", "version", "state", "modelIds"],
+                "additionalProperties": false,
+                "title": "GetReadinessResponseReadinessCapabilitiesItem"
+              },
+              "description": "One entry per contract ID and major a registered plugin declares, sorted like `getRuntimeCapabilities`. For a session with a grant, only the contracts the grant holds an operation of."
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "modelId": {
+                    "type": "string"
+                  },
+                  "runtimeId": {
+                    "type": "string",
+                    "description": "The runtime this entry belongs to."
+                  },
+                  "modelType": {
+                    "description": "Canonical model type, when known.",
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "loading",
+                      "ready",
+                      "unloading",
+                      "failed",
+                      "unloaded"
+                    ],
+                    "description": "`loading`: `loadModel` is resolving or downloading the model files, or loading them natively; download progress reports through `loadModel` progress. `ready`: loaded and usable. `unloading`: the last lease was released and the model is being freed; it takes no requests and does not make its capability ready. `failed`: the load did not finish. `unloaded`: the model left memory.",
+                    "title": "GetReadinessResponseReadinessModelsItemState"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "load-failed",
+                      "load-cancelled",
+                      "unloaded",
+                      "runtime-crashed",
+                      "runtime-shutdown"
+                    ],
+                    "description": "Why a model or capability is not ready. `load-failed`: the load threw; `errorCode` names the error. `load-cancelled`: the load was cancelled or hit its deadline. `unloaded`: the last lease was released. `runtime-crashed`: the runtime that held the model stopped unexpectedly. `runtime-shutdown`: the runtime that held the model was closed. `@qvac/sdk` reports the two runtime reasons when it sees its worker end.",
+                    "title": "GetReadinessResponseReadinessModelsItemReason"
+                  },
+                  "errorCode": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "changedAt": {
+                    "type": "number",
+                    "description": "Time of the last state change, in milliseconds since the epoch."
+                  }
+                },
+                "required": ["modelId", "runtimeId", "state", "changedAt"],
+                "additionalProperties": false,
+                "title": "GetReadinessResponseReadinessModelsItem"
+              },
+              "description": "Models loading or loaded, then the most recent failed and unloaded ones (at most 32), sorted by model ID. For a session with a grant, only the models whose plugin provides a contract the grant holds an operation of."
+            }
+          },
+          "required": ["runtime", "capabilities", "models"],
+          "additionalProperties": false,
+          "title": "GetReadinessResponseReadiness"
+        }
+      },
+      "required": ["type", "readiness"],
+      "additionalProperties": false
+    },
     "getRuntimeCapabilities.request": {
       "title": "GetRuntimeCapabilitiesRequest",
       "type": "object",
@@ -11743,6 +11803,153 @@
         }
       },
       "required": ["type", "capabilities"],
+      "additionalProperties": false
+    },
+    "getSessionUsage.request": {
+      "title": "GetSessionUsageRequest",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "getSessionUsage"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the caller session this request belongs to. Omitted for requests made by the runtime owner."
+        }
+      },
+      "required": ["type"]
+    },
+    "getSessionUsage.response": {
+      "title": "GetSessionUsageResponse",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "getSessionUsage"
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "description": "The session id; `owner` for the runtime owner."
+              },
+              "name": {
+                "type": "string"
+              },
+              "openedAt": {
+                "description": "Unix time in milliseconds. Absent for the owner.",
+                "type": "number"
+              },
+              "limits": {
+                "type": "object",
+                "properties": {
+                  "maxActiveRequests": {
+                    "description": "Most requests of the session that may be active at once. A request is active from the moment a model admits it until its native work has stopped; a request waiting for a model is queued.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "maxQueuedRequests": {
+                    "description": "Most requests of the session that may wait at once, either for one of its active places or for a model. A request beyond it is refused with SESSION_LIMIT_EXCEEDED.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "additionalProperties": false,
+                "x-strict": true,
+                "title": "GetSessionUsageResponseSessionsItemLimits"
+              },
+              "closing": {
+                "description": "Present while the session is closing: its requests are being cancelled and its leases released. The session leaves the report once that has finished.",
+                "type": "boolean",
+                "const": true
+              },
+              "activeRequests": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "queuedRequests": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "requests": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "The kind of work, such as `completion` or `loadModel`."
+                    },
+                    "modelId": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": ["queued", "active"],
+                      "description": "`queued` while the request waits for a model or for one of its session’s active places; `active` from admission until its native work has stopped.",
+                      "title": "GetSessionUsageResponseSessionsItemRequestsItemState"
+                    },
+                    "since": {
+                      "type": "number",
+                      "description": "Unix time in milliseconds when the request entered its state."
+                    }
+                  },
+                  "required": ["requestId", "kind", "state", "since"],
+                  "additionalProperties": false,
+                  "title": "GetSessionUsageResponseSessionsItemRequestsItem"
+                }
+              },
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modelId": {
+                      "type": "string"
+                    },
+                    "leases": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Sessions, the owner included, that hold a lease on the model. The model stays loaded until the last lease is released."
+                    }
+                  },
+                  "required": ["modelId", "leases"],
+                  "additionalProperties": false,
+                  "title": "GetSessionUsageResponseSessionsItemModelsItem"
+                },
+                "description": "Models the session holds a lease on, from loading them."
+              }
+            },
+            "required": [
+              "sessionId",
+              "activeRequests",
+              "queuedRequests",
+              "requests",
+              "models"
+            ],
+            "additionalProperties": false,
+            "title": "GetSessionUsageResponseSessionsItem"
+          }
+        },
+        "sharedResources": {
+          "type": "string",
+          "description": "What the report cannot attribute to a session. Memory and compute of a loaded model are shared by every session that holds a lease on it, so the runtime does not divide them by session."
+        }
+      },
+      "required": ["type", "sessions", "sharedResources"],
       "additionalProperties": false
     },
     "getSystemResources.request": {
@@ -16359,6 +16566,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -16459,6 +16670,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -16945,6 +17160,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -17266,6 +17485,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -17478,6 +17701,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -17990,6 +18217,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -18232,77 +18463,162 @@
                       "title": "LoadModelSrcRequestLlamacppDecisionModelConfigDevice"
                     },
                     "gpuLayers": {
-                      "description": "Layers to offload. Unset lets the addon choose placement.",
+                      "description": "Layers to offload on gpu. Unset lets the addon choose placement.",
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
-                    "batchSize": {
-                      "description": "Tokens per forward pass. Default 2048; each sequence must fit.",
+                    "ctxSize": {
+                      "description": "Context size in tokens. Unset fits the context to free device memory.",
                       "type": "integer",
                       "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
                     },
-                    "poll": {
-                      "description": "CPU polling level, from 0 to 100. If omitted, uses the default native behavior. Higher values may reduce wake latency but consume more CPU during GPU work.",
+                    "batchSize": {
+                      "description": "Tokens per forward pass. For a non-causal model (Laya) with `ubatchSize` unset, it is also the longest input, 2048 unless set.",
                       "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
                     },
-                    "pollBatch": {
-                      "description": "CPU polling level for batch processing, from 0 to 100. If omitted, uses the default native behavior.",
+                    "ubatchSize": {
+                      "description": "Micro-batch size in tokens. For a non-causal model (Laya) it is the longest input; unset, it follows `batchSize`.",
                       "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
                     },
                     "threads": {
-                      "description": "CPU threads, at most the CPU count. Zero or below uses all logical CPUs.",
+                      "description": "CPU threads, at most the CPU count. Zero uses every CPU.",
                       "type": "integer",
-                      "minimum": -9007199254740991,
+                      "minimum": 0,
                       "maximum": 9007199254740991
                     },
-                    "threadsBatch": {
-                      "description": "Batch CPU threads. Unset uses threads; zero or below uses all logical CPUs.",
+                    "parallel": {
+                      "description": "Slots that run a request's questions and a batch's states together. Unset uses 4 slots sharing one KV cache; set, each slot has its own share of the context.",
                       "type": "integer",
-                      "minimum": -9007199254740991,
+                      "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
                     },
-                    "flashAttention": {
-                      "description": "Flash attention mode. Default auto.",
-                      "type": "string",
-                      "enum": ["on", "off", "auto"],
-                      "title": "LoadModelSrcRequestLlamacppDecisionModelConfigFlashAttention"
+                    "projectionModelSrc": {
+                      "description": "Projector model for decision models that take images or audio.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "type": "string",
+                              "description": "Location of the model file: a local file path, an HTTP(S) URL, or a `registry://` / `pear://` URI."
+                            },
+                            "name": {
+                              "description": "Display name for this model instance; overrides the name derived from the source.",
+                              "type": "string"
+                            },
+                            "modelId": {
+                              "description": "Unique identifier used to reference the model in QVAC calls.",
+                              "type": "string"
+                            },
+                            "registryPath": {
+                              "description": "Registry-relative path to the model (set for registry-backed models).",
+                              "type": "string"
+                            },
+                            "registrySource": {
+                              "description": "Registry source identifier, e.g. `huggingface`.",
+                              "type": "string"
+                            },
+                            "blobCoreKey": {
+                              "description": "Hyperdrive blob core key for the model file.",
+                              "type": "string"
+                            },
+                            "blobIndex": {
+                              "description": "Internal: index of this shard within its Hyperdrive blob core, for sharded models.",
+                              "type": "number"
+                            },
+                            "engine": {
+                              "description": "Canonical inference engine identifier, e.g. `llamacpp-completion`.",
+                              "type": "string"
+                            },
+                            "expectedSize": {
+                              "description": "Expected total size of the model file in bytes.",
+                              "type": "number"
+                            },
+                            "sha256Checksum": {
+                              "description": "Expected SHA-256 checksum of the model file.",
+                              "type": "string"
+                            },
+                            "addon": {
+                              "description": "Inference addon / capability category this model belongs to.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "llamacpp-completion",
+                                    "whispercpp-transcription",
+                                    "bci-whispercpp-transcription",
+                                    "llamacpp-embedding",
+                                    "llamacpp-decision",
+                                    "llamacpp-rerank",
+                                    "nmtcpp-translation",
+                                    "onnx-tts",
+                                    "tts-ggml",
+                                    "parakeet-transcription",
+                                    "moss-transcribe",
+                                    "ggml-ocr",
+                                    "sdcpp-generation",
+                                    "audiogen-ggml",
+                                    "ggml-vla",
+                                    "ggml-image-embedding",
+                                    "ggml-stereo-depth",
+                                    "ggml-classification",
+                                    "llm",
+                                    "whisper",
+                                    "bci",
+                                    "embeddings",
+                                    "nmt",
+                                    "parakeet",
+                                    "tts",
+                                    "ocr",
+                                    "diffusion",
+                                    "audiogen",
+                                    "vla",
+                                    "classification"
+                                  ],
+                                  "title": "LoadModelSrcRequestLlamacppDecisionModelConfigProjectionModelSrcAddon"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["src"],
+                          "title": "LoadModelSrcRequestLlamacppDecisionModelConfigProjectionModelSrc"
+                        }
+                      ]
+                    },
+                    "imageMaxMegapixels": {
+                      "description": "Largest image a request may carry, in megapixels. Default 50.",
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "audioMaxSeconds": {
+                      "description": "Longest audio a request may carry, in seconds. Default 600.",
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
                     },
                     "verbosity": {
                       "description": "Native log level: 0 error, 1 warn, 2 info, 3 debug.",
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 3
-                    },
-                    "mainGpu": {
-                      "description": "GPU index or device class.",
-                      "anyOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        {
-                          "type": "string",
-                          "enum": ["integrated", "dedicated"],
-                          "title": "LoadModelSrcRequestLlamacppDecisionModelConfigMainGpu"
-                        }
-                      ]
-                    },
-                    "splitMode": {
-                      "description": "Multi-GPU split mode.",
-                      "type": "string",
-                      "enum": ["none", "layer"],
-                      "title": "LoadModelSrcRequestLlamacppDecisionModelConfigSplitMode"
-                    },
-                    "tensorSplit": {
-                      "description": "Per-GPU tensor split proportions.",
-                      "type": "string"
                     },
                     "openclCacheDir": {
                       "description": "Writable OpenCL kernel cache directory, required on Android.",
@@ -19093,6 +19409,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -19193,6 +19513,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -19342,6 +19666,10 @@
                                         {
                                           "type": "string",
                                           "const": "vad"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "const": "decision"
                                         }
                                       ]
                                     }
@@ -19443,6 +19771,10 @@
                                         {
                                           "type": "string",
                                           "const": "vad"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "const": "decision"
                                         }
                                       ]
                                     }
@@ -19543,6 +19875,10 @@
                                         {
                                           "type": "string",
                                           "const": "vad"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "const": "decision"
                                         }
                                       ]
                                     }
@@ -20061,6 +20397,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -20161,6 +20501,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -20261,6 +20605,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -20361,6 +20709,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -20461,6 +20813,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -20561,6 +20917,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -20920,6 +21280,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -21020,6 +21384,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -21152,6 +21520,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -21252,6 +21624,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -21553,6 +21929,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -21653,6 +22033,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -21947,6 +22331,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22047,6 +22435,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22179,6 +22571,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22279,6 +22675,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22379,6 +22779,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22561,6 +22965,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22662,6 +23070,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22762,6 +23174,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -22974,6 +23390,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -23075,6 +23495,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -23175,6 +23599,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -23279,6 +23707,10 @@
                                       {
                                         "type": "string",
                                         "const": "vad"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "const": "decision"
                                       }
                                     ]
                                   }
@@ -23497,6 +23929,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -23768,6 +24204,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24150,6 +24590,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24250,6 +24694,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24350,6 +24798,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24450,6 +24902,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24550,6 +25006,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24650,6 +25110,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24750,6 +25214,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24850,6 +25318,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -24950,6 +25422,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25050,6 +25526,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25150,6 +25630,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25250,6 +25734,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25260,7 +25748,7 @@
                       ]
                     },
                     "taesdModelSrc": {
-                      "description": "Tiny autoencoder weights (TAESD `taesd.safetensors`; TAESDXL for SDXL) — image diffusion only. Replaces the full VAE for every encode and decode, so the model's own VAE and `vaeModelSrc` go unused. Required by `coremlTaeDecoderModelSrc` unless the model has a built-in tiny autoencoder (SDXS).",
+                      "description": "Tiny autoencoder weights (TAESD `taesd.safetensors`; TAESDXL for SDXL; TAEF2 `taef2.safetensors` for FLUX.2) — image diffusion only. Replaces the full VAE for every encode and decode, so the model's own VAE and `vaeModelSrc` go unused, except that FLUX.2 still encodes reference images with `vaeModelSrc`. Required by `coremlTaeDecoderModelSrc` unless the model has a built-in tiny autoencoder (SDXS).",
                       "anyOf": [
                         {
                           "type": "string"
@@ -25350,6 +25838,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25359,8 +25851,112 @@
                         }
                       ]
                     },
+                    "coremlDiffusionModelSrc": {
+                      "description": "Apple Core ML denoiser sidecar: a compiled `.mlmodelc` directory or a folder of `.mlmodelc` chunks, as a local path or a `registry://` address (a registry folder may end in `/`). Runs the FLUX.2 [klein] 4B denoiser, or the SD 1.x/2.x (SDXS included) or SDXL UNet, on Core ML, which places it on the Neural Engine, GPU or CPU; the GGUF's denoiser weights are skipped and sampling stays on ggml. macOS and iOS only, image diffusion only. The export fixes the image sizes it accepts (the SD exports also the batch and the 77-token prompt), so a request at another size fails, and requests with a LoRA are rejected. FLUX.2 text-to-image exports also run `initImageMode: 'initial'` edits; reference editing needs a reference export. Set `prediction` when an SD export does not record its prediction type: `'eps'` for the SD 2.1-base sidecar on SD 2.1. The load-time fit check reports `unknown` for Core ML loads. `coremlUnetModelSrc` is an alias; provide only one.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "type": "string",
+                              "description": "Location of the model file: a local file path, an HTTP(S) URL, or a `registry://` / `pear://` URI."
+                            },
+                            "name": {
+                              "description": "Display name for this model instance; overrides the name derived from the source.",
+                              "type": "string"
+                            },
+                            "modelId": {
+                              "description": "Unique identifier used to reference the model in QVAC calls.",
+                              "type": "string"
+                            },
+                            "registryPath": {
+                              "description": "Registry-relative path to the model (set for registry-backed models).",
+                              "type": "string"
+                            },
+                            "registrySource": {
+                              "description": "Registry source identifier, e.g. `huggingface`.",
+                              "type": "string"
+                            },
+                            "blobCoreKey": {
+                              "description": "Hyperdrive blob core key for the model file.",
+                              "type": "string"
+                            },
+                            "blobIndex": {
+                              "description": "Internal: index of this shard within its Hyperdrive blob core, for sharded models.",
+                              "type": "number"
+                            },
+                            "engine": {
+                              "description": "Canonical inference engine identifier, e.g. `llamacpp-completion`.",
+                              "type": "string"
+                            },
+                            "expectedSize": {
+                              "description": "Expected total size of the model file in bytes.",
+                              "type": "number"
+                            },
+                            "sha256Checksum": {
+                              "description": "Expected SHA-256 checksum of the model file.",
+                              "type": "string"
+                            },
+                            "addon": {
+                              "description": "Inference addon / capability category this model belongs to.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "llamacpp-completion",
+                                    "whispercpp-transcription",
+                                    "bci-whispercpp-transcription",
+                                    "llamacpp-embedding",
+                                    "llamacpp-decision",
+                                    "llamacpp-rerank",
+                                    "nmtcpp-translation",
+                                    "onnx-tts",
+                                    "tts-ggml",
+                                    "parakeet-transcription",
+                                    "moss-transcribe",
+                                    "ggml-ocr",
+                                    "sdcpp-generation",
+                                    "audiogen-ggml",
+                                    "ggml-vla",
+                                    "ggml-image-embedding",
+                                    "ggml-stereo-depth",
+                                    "ggml-classification",
+                                    "llm",
+                                    "whisper",
+                                    "bci",
+                                    "embeddings",
+                                    "nmt",
+                                    "parakeet",
+                                    "tts",
+                                    "ocr",
+                                    "diffusion",
+                                    "audiogen",
+                                    "vla",
+                                    "classification"
+                                  ],
+                                  "title": "LoadModelSrcRequestSdcppGenerationModelConfigCoremlDiffusionModelSrcAddon"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["src"],
+                          "title": "LoadModelSrcRequestSdcppGenerationModelConfigCoremlDiffusionModelSrc"
+                        }
+                      ]
+                    },
                     "coremlUnetModelSrc": {
-                      "description": "Apple Core ML UNet sidecar: a compiled `.mlmodelc` directory, as a local path or a `registry://` bundle. Runs the SD 1.x/2.x UNet (SDXS included) on Core ML, which places it on the Neural Engine, GPU or CPU; the GGUF's UNet weights are skipped and text encoding and sampling stay on ggml. macOS and iOS only, image diffusion only. The export fixes the image size, batch and 77-token prompt length; requests with a LoRA are rejected. Set `prediction` when the export does not record its prediction type: `'eps'` for the SD 2.1-base sidecar on SD 2.1. The load-time fit check reports `unknown` for Core ML loads.",
+                      "description": "Alias of `coremlDiffusionModelSrc` for the SD 1.x/2.x (SDXS included) and SDXL UNet: a compiled `.mlmodelc` directory or a folder of `.mlmodelc` chunks. Provide only one of the two. macOS and iOS only, image diffusion only.",
                       "anyOf": [
                         {
                           "type": "string"
@@ -25450,6 +26046,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25459,8 +26059,112 @@
                         }
                       ]
                     },
+                    "coremlTextEncoderModelSrc": {
+                      "description": "Apple Core ML text encoder sidecar for FLUX.2 [klein] 4B: a folder of compiled `.mlmodelc` chunks of the Qwen3 encoder (or one `.mlmodelc` directory), as a local path or a `registry://` address. Runs the text encoding on Core ML. Requires `llmModelSrc`, whose GGUF then only tokenizes the prompt; its weights are not loaded. macOS and iOS only, image diffusion only.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "type": "string",
+                              "description": "Location of the model file: a local file path, an HTTP(S) URL, or a `registry://` / `pear://` URI."
+                            },
+                            "name": {
+                              "description": "Display name for this model instance; overrides the name derived from the source.",
+                              "type": "string"
+                            },
+                            "modelId": {
+                              "description": "Unique identifier used to reference the model in QVAC calls.",
+                              "type": "string"
+                            },
+                            "registryPath": {
+                              "description": "Registry-relative path to the model (set for registry-backed models).",
+                              "type": "string"
+                            },
+                            "registrySource": {
+                              "description": "Registry source identifier, e.g. `huggingface`.",
+                              "type": "string"
+                            },
+                            "blobCoreKey": {
+                              "description": "Hyperdrive blob core key for the model file.",
+                              "type": "string"
+                            },
+                            "blobIndex": {
+                              "description": "Internal: index of this shard within its Hyperdrive blob core, for sharded models.",
+                              "type": "number"
+                            },
+                            "engine": {
+                              "description": "Canonical inference engine identifier, e.g. `llamacpp-completion`.",
+                              "type": "string"
+                            },
+                            "expectedSize": {
+                              "description": "Expected total size of the model file in bytes.",
+                              "type": "number"
+                            },
+                            "sha256Checksum": {
+                              "description": "Expected SHA-256 checksum of the model file.",
+                              "type": "string"
+                            },
+                            "addon": {
+                              "description": "Inference addon / capability category this model belongs to.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "llamacpp-completion",
+                                    "whispercpp-transcription",
+                                    "bci-whispercpp-transcription",
+                                    "llamacpp-embedding",
+                                    "llamacpp-decision",
+                                    "llamacpp-rerank",
+                                    "nmtcpp-translation",
+                                    "onnx-tts",
+                                    "tts-ggml",
+                                    "parakeet-transcription",
+                                    "moss-transcribe",
+                                    "ggml-ocr",
+                                    "sdcpp-generation",
+                                    "audiogen-ggml",
+                                    "ggml-vla",
+                                    "ggml-image-embedding",
+                                    "ggml-stereo-depth",
+                                    "ggml-classification",
+                                    "llm",
+                                    "whisper",
+                                    "bci",
+                                    "embeddings",
+                                    "nmt",
+                                    "parakeet",
+                                    "tts",
+                                    "ocr",
+                                    "diffusion",
+                                    "audiogen",
+                                    "vla",
+                                    "classification"
+                                  ],
+                                  "title": "LoadModelSrcRequestSdcppGenerationModelConfigCoremlTextEncoderModelSrcAddon"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["src"],
+                          "title": "LoadModelSrcRequestSdcppGenerationModelConfigCoremlTextEncoderModelSrc"
+                        }
+                      ]
+                    },
                     "coremlTaeDecoderModelSrc": {
-                      "description": "Apple Core ML tiny-autoencoder decoder sidecar: a compiled `.mlmodelc` directory, as a local path or a `registry://` bundle. Decodes latents on Core ML. Needs a tiny autoencoder: SDXS's built-in one or `taesdModelSrc`. Tiled decoding and image encoding use the ggml tiny autoencoder. macOS and iOS only, image diffusion only.",
+                      "description": "Apple Core ML tiny-autoencoder decoder sidecar: a compiled `.mlmodelc` directory, as a local path or a `registry://` bundle. Decodes latents on Core ML. Needs a tiny autoencoder: SDXS's built-in one or `taesdModelSrc` (TAEF2 for FLUX.2). The export fixes the image sizes it decodes. Tiled decoding and image encoding use the ggml tiny autoencoder. macOS and iOS only, image diffusion only.",
                       "anyOf": [
                         {
                           "type": "string"
@@ -25550,6 +26254,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25650,6 +26358,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25750,6 +26462,10 @@
                                 {
                                   "type": "string",
                                   "const": "vad"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "decision"
                                 }
                               ]
                             }
@@ -25970,6 +26686,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -26251,6 +26971,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -26351,6 +27075,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -26451,6 +27179,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -26551,6 +27283,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -26723,6 +27459,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -26823,6 +27563,10 @@
                                     {
                                       "type": "string",
                                       "const": "vad"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "const": "decision"
                                     }
                                   ]
                                 }
@@ -27651,6 +28395,10 @@
                             {
                               "type": "string",
                               "const": "vad"
+                            },
+                            {
+                              "type": "string",
+                              "const": "decision"
                             }
                           ]
                         }
@@ -27735,6 +28483,84 @@
         }
       },
       "required": ["type", "id", "level", "namespace", "message", "timestamp"],
+      "additionalProperties": false
+    },
+    "mintSessionToken.request": {
+      "title": "MintSessionTokenRequest",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "mintSessionToken"
+        },
+        "name": {
+          "description": "Human-readable label of the session the token opens, for logs and diagnostics.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grant": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Permissions of the session the token opens, in the form `openSession` takes. Required: a token never opens an unrestricted session. An empty list allows only operations that need no permission."
+        },
+        "limits": {
+          "description": "Limits on the requests of the session the token opens. Unlimited when omitted.",
+          "type": "object",
+          "properties": {
+            "maxActiveRequests": {
+              "description": "Most requests of the session that may be active at once. A request is active from the moment a model admits it until its native work has stopped; a request waiting for a model is queued.",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxQueuedRequests": {
+              "description": "Most requests of the session that may wait at once, either for one of its active places or for a model. A request beyond it is refused with SESSION_LIMIT_EXCEEDED.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false,
+          "x-strict": true,
+          "title": "MintSessionTokenRequestLimits"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the caller session this request belongs to. Omitted for requests made by the runtime owner."
+        }
+      },
+      "required": ["type", "grant"]
+    },
+    "mintSessionToken.response": {
+      "title": "MintSessionTokenResponse",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "mintSessionToken"
+        },
+        "descriptor": {
+          "type": "string",
+          "description": "What a caller passes to `connectSession`: the address of the runtime and the token. Hand it to the caller over a channel only the caller reads."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Identifier the session gets once a caller connects with the token."
+        },
+        "runtimeId": {
+          "type": "string",
+          "description": "Identifier of this start of the runtime."
+        },
+        "expiresAt": {
+          "type": "number",
+          "description": "Unix time in milliseconds after which the token no longer opens a session."
+        }
+      },
+      "required": ["type", "descriptor", "sessionId", "runtimeId", "expiresAt"],
       "additionalProperties": false
     },
     "modelProgress.response": {
@@ -27942,6 +28768,7 @@
                 "whisper",
                 "bci",
                 "embeddings",
+                "decision",
                 "nmt",
                 "vad",
                 "tts",
@@ -28133,6 +28960,7 @@
                   "whisper",
                   "bci",
                   "embeddings",
+                  "decision",
                   "nmt",
                   "vad",
                   "tts",
@@ -28242,6 +29070,7 @@
             "whisper",
             "bci",
             "embeddings",
+            "decision",
             "nmt",
             "vad",
             "tts",
@@ -28355,6 +29184,7 @@
                   "whisper",
                   "bci",
                   "embeddings",
+                  "decision",
                   "nmt",
                   "vad",
                   "tts",
@@ -28636,6 +29466,26 @@
             "type": "string"
           },
           "description": "Permissions the session may use, one per operation: \"<capability ID>/<operation>\", such as \"transcription/transcribe\", or \"runtime/<operation>\" for loadModel, downloadAsset, vectorIndex, loggingStream, discoverRpcServers, getModelInfo, assessModelFit, modelRegistryList, modelRegistrySearch and modelRegistryGetModel. Omitted: the session is unrestricted. An empty list allows only operations that need no permission. The open fails for a permission the runtime does not have."
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "maxActiveRequests": {
+              "description": "Most requests of the session that may be active at once. A request is active from the moment a model admits it until its native work has stopped; a request waiting for a model is queued.",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxQueuedRequests": {
+              "description": "Most requests of the session that may wait at once, either for one of its active places or for a model. A request beyond it is refused with SESSION_LIMIT_EXCEEDED.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false,
+          "x-strict": true,
+          "title": "OpenSessionRequestLimits"
         }
       },
       "required": ["type", "sessionId"]
@@ -29399,6 +30249,10 @@
                     {
                       "type": "string",
                       "const": "vad"
+                    },
+                    {
+                      "type": "string",
+                      "const": "decision"
                     }
                   ]
                 }
@@ -30068,6 +30922,10 @@
                     {
                       "type": "string",
                       "const": "vad"
+                    },
+                    {
+                      "type": "string",
+                      "const": "decision"
                     }
                   ]
                 }
@@ -31994,8 +32852,20 @@
             "storage": {
               "default": "turbovec-q4",
               "type": "string",
-              "enum": ["f32", "q8", "q4", "turbovec-q4", "turbovec-q2"],
+              "enum": [
+                "f32",
+                "q8",
+                "q4",
+                "turbovec-q4",
+                "turbovec-q3",
+                "turbovec-q2"
+              ],
               "title": "VectorIndexRequestCreateStorage"
+            },
+            "threads": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
             },
             "type": {
               "type": "string",
@@ -32056,6 +32926,11 @@
             "path": {
               "type": "string",
               "minLength": 1
+            },
+            "threads": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
             },
             "type": {
               "type": "string",
@@ -32460,6 +33335,11 @@
               "type": "string",
               "minLength": 1
             },
+            "durability": {
+              "type": "string",
+              "enum": ["durable", "fast"],
+              "title": "VectorIndexWriteDurability"
+            },
             "type": {
               "type": "string",
               "const": "vectorIndex"
@@ -32516,6 +33396,70 @@
           },
           "required": ["path", "type", "indexId", "operation"],
           "title": "VectorIndexRequestWrite"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "type": "string",
+              "const": "vectorIndex"
+            },
+            "sessionId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Identifier of the caller session this request belongs to. Omitted for requests made by the runtime owner."
+            },
+            "requestId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable identifier for this in-flight request, generated by the caller at call time. Surfaces on the returned handle so the caller can target it with `cancel({ requestId })`. Optional: the engine generates one when the field is missing. Scoped to the caller session; another session cannot address it."
+            },
+            "deadline": {
+              "description": "Deadlines the runtime enforces for this request. Each value can shorten the runtime configuration's value for the same field, and never lengthens it. The SDK client copies it from `rpcOptions.deadline`.",
+              "type": "object",
+              "properties": {
+                "queueMs": {
+                  "description": "Longest wait, in milliseconds, for an admission slot on the model.",
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "idleMs": {
+                  "description": "Longest gap, in milliseconds, between two progress events of a streaming call. A response and a native progress event both count as progress.",
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "runMs": {
+                  "description": "Longest run, in milliseconds, from admission to the end of the request.",
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "loadMs": {
+                  "description": "Longest model load, in milliseconds, measured from the end of the download. Read only by `loadModel`.",
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "title": "RequestDeadline"
+            },
+            "indexId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operation": {
+              "type": "string",
+              "const": "sync"
+            }
+          },
+          "required": ["path", "type", "indexId", "operation"],
+          "title": "VectorIndexRequestSync"
         },
         {
           "type": "object",
@@ -32799,7 +33743,14 @@
             },
             "storage": {
               "type": "string",
-              "enum": ["f32", "q8", "q4", "turbovec-q4", "turbovec-q2"],
+              "enum": [
+                "f32",
+                "q8",
+                "q4",
+                "turbovec-q4",
+                "turbovec-q3",
+                "turbovec-q2"
+              ],
               "title": "VectorIndexResponseCreateStorage"
             },
             "length": {
@@ -32884,7 +33835,14 @@
             },
             "storage": {
               "type": "string",
-              "enum": ["f32", "q8", "q4", "turbovec-q4", "turbovec-q2"],
+              "enum": [
+                "f32",
+                "q8",
+                "q4",
+                "turbovec-q4",
+                "turbovec-q3",
+                "turbovec-q2"
+              ],
               "title": "VectorIndexResponseLoadStorage"
             },
             "length": {
@@ -33119,6 +34077,29 @@
           "required": ["type", "operation", "path"],
           "additionalProperties": false,
           "title": "VectorIndexResponseWrite"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "vectorIndex"
+            },
+            "requestId": {
+              "description": "Identity of the request.",
+              "type": "string"
+            },
+            "operation": {
+              "type": "string",
+              "const": "sync"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": ["type", "operation", "path"],
+          "additionalProperties": false,
+          "title": "VectorIndexResponseSync"
         },
         {
           "type": "object",
@@ -33679,6 +34660,194 @@
         }
       },
       "required": ["type"],
+      "additionalProperties": false
+    },
+    "watchReadiness.request": {
+      "title": "WatchReadinessRequest",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "watchReadiness"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the caller session this request belongs to. Omitted for requests made by the runtime owner."
+        }
+      },
+      "required": ["type"]
+    },
+    "watchReadiness.response": {
+      "title": "WatchReadinessResponse",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "watchReadiness"
+        },
+        "readiness": {
+          "type": "object",
+          "properties": {
+            "runtime": {
+              "type": "object",
+              "properties": {
+                "runtimeId": {
+                  "type": "string",
+                  "description": "Identity of this runtime instance, new each time a runtime starts. A model or snapshot with a different `runtimeId` describes an earlier runtime and is no longer valid."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "suspending",
+                    "suspended",
+                    "resuming",
+                    "stopped"
+                  ],
+                  "description": "Lifecycle state. Work runs only while `active`; while suspended no capability is ready. `stopped` is reported only by `@qvac/sdk`, in the last state of a watch whose worker ended; the next call starts a runtime with a new `runtimeId`.",
+                  "title": "WatchReadinessResponseReadinessRuntimeState"
+                },
+                "reason": {
+                  "description": "Why the runtime stopped. Set only when `stopped`.",
+                  "type": "string",
+                  "enum": [
+                    "load-failed",
+                    "load-cancelled",
+                    "unloaded",
+                    "runtime-crashed",
+                    "runtime-shutdown"
+                  ],
+                  "title": "WatchReadinessResponseReadinessRuntimeReason"
+                },
+                "errorCode": {
+                  "description": "QVAC error code of the error that ended the runtime, when it had one.",
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["runtimeId", "state"],
+              "additionalProperties": false,
+              "title": "WatchReadinessResponseReadinessRuntime"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Capability contract ID, as `getRuntimeCapabilities` reports it."
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Major version of the contract."
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": ["registered", "ready"],
+                    "description": "`registered`: a plugin declares the contract, but no loaded model of that plugin is ready to run it. `ready`: the runtime is active and at least one loaded model provides the contract, so its native addon, model files and device resources were prepared.",
+                    "title": "WatchReadinessResponseReadinessCapabilitiesItemState"
+                  },
+                  "modelIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Loaded models whose plugin provides this contract. Empty unless `ready`."
+                  },
+                  "reason": {
+                    "description": "Reason of the most recent model of this contract that failed to load or was lost. Absent when ready, and while a model of this contract is loaded or unloading.",
+                    "type": "string",
+                    "enum": [
+                      "load-failed",
+                      "load-cancelled",
+                      "unloaded",
+                      "runtime-crashed",
+                      "runtime-shutdown"
+                    ],
+                    "title": "WatchReadinessResponseReadinessCapabilitiesItemReason"
+                  },
+                  "errorCode": {
+                    "description": "QVAC error code of that failure, when it had one.",
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["id", "version", "state", "modelIds"],
+                "additionalProperties": false,
+                "title": "WatchReadinessResponseReadinessCapabilitiesItem"
+              },
+              "description": "One entry per contract ID and major a registered plugin declares, sorted like `getRuntimeCapabilities`. For a session with a grant, only the contracts the grant holds an operation of."
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "modelId": {
+                    "type": "string"
+                  },
+                  "runtimeId": {
+                    "type": "string",
+                    "description": "The runtime this entry belongs to."
+                  },
+                  "modelType": {
+                    "description": "Canonical model type, when known.",
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "loading",
+                      "ready",
+                      "unloading",
+                      "failed",
+                      "unloaded"
+                    ],
+                    "description": "`loading`: `loadModel` is resolving or downloading the model files, or loading them natively; download progress reports through `loadModel` progress. `ready`: loaded and usable. `unloading`: the last lease was released and the model is being freed; it takes no requests and does not make its capability ready. `failed`: the load did not finish. `unloaded`: the model left memory.",
+                    "title": "WatchReadinessResponseReadinessModelsItemState"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "load-failed",
+                      "load-cancelled",
+                      "unloaded",
+                      "runtime-crashed",
+                      "runtime-shutdown"
+                    ],
+                    "description": "Why a model or capability is not ready. `load-failed`: the load threw; `errorCode` names the error. `load-cancelled`: the load was cancelled or hit its deadline. `unloaded`: the last lease was released. `runtime-crashed`: the runtime that held the model stopped unexpectedly. `runtime-shutdown`: the runtime that held the model was closed. `@qvac/sdk` reports the two runtime reasons when it sees its worker end.",
+                    "title": "WatchReadinessResponseReadinessModelsItemReason"
+                  },
+                  "errorCode": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "changedAt": {
+                    "type": "number",
+                    "description": "Time of the last state change, in milliseconds since the epoch."
+                  }
+                },
+                "required": ["modelId", "runtimeId", "state", "changedAt"],
+                "additionalProperties": false,
+                "title": "WatchReadinessResponseReadinessModelsItem"
+              },
+              "description": "Models loading or loaded, then the most recent failed and unloaded ones (at most 32), sorted by model ID. For a session with a grant, only the models whose plugin provides a contract the grant holds an operation of."
+            }
+          },
+          "required": ["runtime", "capabilities", "models"],
+          "additionalProperties": false,
+          "description": "The full readiness state. The first response is the state when the watch starts; each later one follows a change. The stream ends when the runtime closes.",
+          "title": "WatchReadinessResponseReadiness"
+        }
+      },
+      "required": ["type", "readiness"],
       "additionalProperties": false
     },
     "worldSceneStream.request": {

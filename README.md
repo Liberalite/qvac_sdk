@@ -13,7 +13,7 @@ Credit where it is due: [`qvac_flutter`](https://pub.dev/packages/qvac_flutter) 
 
 ## Every screen of the example app
 
-Each picture is the macOS example app showing a result the QVAC worker made on an Apple M5 Max (128 GB), on 2026-12-11. A test drove the app the way a person would (pick the screen, Run on this device, Load, press the screen's button) and saved the screen: `--dart-define=QVAC_SHOWCASE=1` in [`integration_test/showcase.dart`](packages/qvac_sdk/example/integration_test/showcase.dart). Times are from that run, with the model already on disk; the chat speed and first token are the worker's own figures. Click a picture for the full size.
+Each picture is the macOS example app showing a result the QVAC worker made on an Apple M5 Max (128 GB), on 2026-12-11. A test drove the app the way a person would (pick the screen, Run on this device, Load, press the screen's button) and saved the screen: `--dart-define=QVAC_SHOWCASE=1` in [`integration_test/showcase.dart`](packages/qvac_sdk/example/integration_test/showcase.dart). Times are from that run, with the model already on disk (the Status picture is from a run on QVAC 0.27.0 on 2026-12-17, where every screen passed again); the chat speed and first token are the worker's own figures. Click a picture for the full size.
 
 | Screen | What it did | Model | Time |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Each picture is the macOS example app showing a result the QVAC worker made on a
 | [<img src="docs/images/screen-read-text.png" width="280" alt="Read text screen: four blocks of text">](docs/images/screen-read-text.png) | **Read text.** Read a card of three printed lines the test drew, as 4 blocks (the last line split in two), each with its confidence. | `OCR_LATIN` | 3.5 s |
 | [<img src="docs/images/screen-classify.png" width="280" alt="Classify screen: food 70.8%">](docs/images/screen-classify.png) | **Classify.** QVAC's own test photo of a meal: food 70.8%, other 22.4%, report 6.8%. | `MOBILENETV3_3CLASS_V3_FP16`, 3.1 MB | 0.1 s |
 | [<img src="docs/images/screen-models.png" width="280" alt="Models screen: the registry search">](docs/images/screen-models.png) | **Models.** Searched the registry for "whisper tiny" (21 matches); `WHISPER_TINY` shows Loaded and that it fits. | the QVAC registry, 531 models | |
-| [<img src="docs/images/screen-status.png" width="280" alt="Status screen: device, capabilities, loaded models">](docs/images/screen-status.png) | **Status.** The worker's view of this Mac, its 19 capabilities and the 9 models loaded so far. | | |
+| [<img src="docs/images/screen-status.png" width="280" alt="Status screen: device, capabilities, loaded models">](docs/images/screen-status.png) | **Status.** The worker's view of this Mac (QVAC 0.27.0), its 19 capabilities and the 9 models loaded so far, each with the local time it loaded. | | |
 | [<img src="docs/images/screen-device.png" width="280" alt="Device screen: runs QVAC, measured">](docs/images/screen-device.png) | **Device.** What `QvacSupport` says about this Mac: runs QVAC, measured. | | |
 
 Not pictured: **Video**, because one clip takes about 14 minutes and at the screen's quick size most come out broken into blocks ([BENCHMARKS.md](docs/BENCHMARKS.md)); **World**, because ABot World's 13.4 GB of files were not on this Mac. Both screens are in the app.
@@ -50,7 +50,7 @@ Needs an Apple silicon Mac with Flutter 3.47.9 and Xcode, and Node.js 22.21 or n
    ```bash
    cd packages/qvac && dart run qvac:install_runtime
    ```
-   You see: `Ready: QVAC 0.26.0 in /Users/<you>/.qvac_sdk/runtime.`
+   You see: `Ready: QVAC 0.27.0 in /Users/<you>/.qvac_sdk/runtime.`
 
 3. First chat, in the terminal, with `qvac_cli`. The first time, it downloads Llama 3.2 1B (773 MB) from QVAC's registry into `~/.qvac/models`.
    ```bash
@@ -85,7 +85,7 @@ Every other screen works the same way: pick it in the side menu, press **Run on 
 
 | Package | For | What it gives you |
 |---|---|---|
-| [`qvac`](packages/qvac) | any Dart program | a typed function for each of the 54 worker methods ([coverage](docs/COVERAGE.md)), the wire client, the desktop worker host, the device check, the runtime tools |
+| [`qvac`](packages/qvac) | any Dart program | a typed function for each of the 58 worker methods ([coverage](docs/COVERAGE.md)), the wire client, the desktop worker host, the device check, the runtime tools |
 | [`qvac_sdk`](packages/qvac_sdk) | Flutter apps | `connectQvac` on macOS, Windows, Linux, Android and iOS; a controller and a ready-made screen for every feature (chat, voice, search, images, upscaling, OCR, classification, translation, music, video, worlds, the worker's status, model downloads); `QvacFilePicker` for sandboxed apps |
 | [`qvac_sdk_platform_interface`](packages/qvac_sdk_platform_interface), [`qvac_sdk_android`](packages/qvac_sdk_android), [`qvac_sdk_ios`](packages/qvac_sdk_ios), [`qvac_sdk_desktop`](packages/qvac_sdk_desktop) | come with `qvac_sdk` | each platform's code, federated: apps depend on `qvac_sdk` alone |
 | [`qvac_cli`](packages/qvac_cli) | the terminal | `qvac_cli setup`, `chat`, `transcribe`, `models`, `fit` and a tool-calling `bench` |
@@ -107,7 +107,7 @@ All eight are version 0.1.0 and ready for pub.dev; publishing is the owner's cal
 
 Every OS, version and CPU, each marked measured or from QVAC's docs, is in [docs/SUPPORT.md](docs/SUPPORT.md). `QvacSupport` applies that table at run time. `connectQvac` runs QVAC on the device only: where it cannot run, it throws `QvacNotSupportedException` with the plain reason, and it never switches to a server by itself (owner decision, 2026-12-09: QVAC's promise is that no data leaves the device).
 
-Measured on 2026-12-08 on an Apple M5 Max (128 GB, macOS 26.7.3) with QVAC SDK 0.26.0 and Bare 1.40.0. Details are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+Measured on 2026-12-08 on an Apple M5 Max (128 GB, macOS 26.7.3) with QVAC SDK 0.26.0 and Bare 1.40.0; on 2026-12-17 QVAC 0.27.0 chatted at the same speed (146 tokens/s, first token 38 ms). Details are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 | | Result |
 |---|---|
@@ -130,7 +130,7 @@ QVAC runs its models in a **worker** on the [Bare](https://bare.pears.com/) runt
   ----------------------------------------------------------------------
   Widgets / QvacChatController
             |
-  QvacClient (54-method contract)            QvacServerClient (OpenAI API)
+  QvacClient (58-method contract)            QvacServerClient (OpenAI API)
             |                                          |
   bare-rpc (Dart) + bare_stow_host (Tether)            |
   ----------|------------------------------------------|----------------
@@ -138,7 +138,7 @@ QVAC runs its models in a **worker** on the [Bare](https://bare.pears.com/) runt
             |                                          |
   bridge.mjs (Bare)                          qvac serve --openai (any machine)
             |                                          |
-  QVAC worker (@qvac/sdk 0.26.0)             QVAC worker
+  QVAC worker (@qvac/sdk 0.27.0)             QVAC worker
             |
   llama.cpp, Whisper, TTS, OCR, diffusion
             |
@@ -178,12 +178,12 @@ await client.close(); // stops the worker
 ### Registry models, typed calls, live transcription
 
 ```dart
-// 531 registry models, named as in the JS, Python and Kotlin SDKs.
+// 538 registry models, named as in the JS, Python and Kotlin SDKs.
 final fit = await client.assessModelFit([QvacModels.QWEN3_600M_INST_Q4]);
 final chatId = await client.loadRegistryModel(QvacModels.QWEN3_600M_INST_Q4,
     onProgress: (p) => print('${p.percentage.toStringAsFixed(0)}%'));
 
-// The raw layer: all 54 contract methods, typed by request, returning the worker's JSON.
+// The raw layer: all 58 contract methods, typed by request, returning the worker's JSON.
 final raw = await client.api.getSystemResources();
 
 // Live speech-to-text: stream raw 16 kHz f32le audio in, text comes out.
@@ -197,7 +197,7 @@ await for (final text in client.transcribeStream(modelId: whisperId, audio: micr
 ### The JS SDK's calls, typed
 
 ```dart
-// Each method has the @qvac/sdk 0.26.0 name; long calls return a run:
+// Each method has the @qvac/sdk 0.27.0 name; long calls return a run:
 // a stream of what arrives plus a `result` (the JS handle's promises).
 final run = client.completion(modelId: chatId, history: [ChatMessage.user('Hi')]);
 await for (final e in run.events) { /* contentDelta, toolCall, completionStats, ... */ }
@@ -209,7 +209,7 @@ final es = await client.translate(modelId: nmtId, modelType: 'nmt', text: 'Good 
 final blocks = await client.ocr(modelId: ocrId, image: QvacMedia.file('page.png')).blocks;
 final images = await client.diffusion(modelId: sdId, prompt: 'a red fox in snow').outputs;
 final vectors = (await client.embedBatch(modelId: embedId, inputs: docs)).embedding;
-final index = await client.createVectorIndex(dim: vectors.first.length);  // retrieval: 0.26.0 has no `rag` call
+final index = await client.createVectorIndex(dim: vectors.first.length);  // retrieval: 0.27.0 has no `rag` call
 await client.cancel(requestId: run.requestId);
 
 // Every other contract method too, named as in the JS SDK (docs/COVERAGE.md):
@@ -217,14 +217,23 @@ final tokens = await client.calcTokens(modelId: chatId, history: [ChatMessage.us
 final answer = await client.completionOrchestrate(modelId: chatId,       // the worker runs the tool loop
     history: [ChatMessage.user('Weather in Tokyo?')], tools: [weatherToolSchema],
     toolHandlers: {'get_weather': (args) => {'temperatureC': 21}}).result;
-final session = client.openSession(name: 'background-job');                  // own leases, closed together
+final session = client.openSession(name: 'background-job',                  // own leases, closed together
+    limits: SessionLimits(maxActiveRequests: 2));
 final device = await client.getSystemResources(sample: true);
+final ready = await client.getReadiness();                                  // what is ready, and why not
+final completionReady = ready.capability('completion')?.isReady;
+
+// New in 0.27.0: another program of this user shares this worker (macOS, Linux).
+final pass = await client.mintSessionToken(grant: ['embedding/embed']);      // one use, 60 s
+// ...hand pass.descriptor to the other program over its stdin; there:
+final shared = await connectSession(descriptorFromStdin);                    // package:qvac/io.dart
+final v = (await shared.embed(modelId: embedId, text: 'hi')).embedding;
 
 // Can this device run it? Measured, documented by QVAC, untested or unsupported, and why.
 final support = QvacSupport.check(detectQvacDevice());
 ```
 
-Runnable examples are in [`packages/qvac/example`](packages/qvac/example): `qvac_chat`, `qvac_transcribe`, `qvac_speak`, `qvac_translate`, `qvac_ocr`, `qvac_search`, `qvac_diffusion`, `qvac_finetune`, `qvac_registry`, `qvac_support`, `qvac_tools`, `qvac_runtime`, `qvac_decide_rerank`, `qvac_vision`, `qvac_video_world`, `qvac_music`, `qvac_bci`.
+Runnable examples are in [`packages/qvac/example`](packages/qvac/example): `qvac_chat`, `qvac_transcribe`, `qvac_speak`, `qvac_translate`, `qvac_ocr`, `qvac_search`, `qvac_diffusion`, `qvac_finetune`, `qvac_registry`, `qvac_support`, `qvac_tools`, `qvac_runtime`, `qvac_share_runtime` (two programs, one worker), `qvac_decide_rerank`, `qvac_vision`, `qvac_video_world`, `qvac_music`, `qvac_bci`.
 
 ### A QVAC server, only by explicit choice
 
@@ -265,7 +274,7 @@ packages/qvac_sdk_ios/      the Swift plugin (Bare Kit on JavaScriptCore) and th
 packages/qvac_sdk_desktop/  macOS, Windows, Linux: the Bare process host; the macOS Open panel
 packages/qvac_cli/        terminal tool: setup, chat, transcribe, models, fit, bench
 packages/dartantic_qvac/  dartantic_ai provider: an Agent on QVAC by changing one line
-contract/0.26.0/          the QVAC worker contract (54 methods, 139 types, model catalog) + SHA256SUMS
+contract/0.27.0/          the QVAC worker contract (58 methods, 147 types, model catalog) + SHA256SUMS
                           (packages/qvac/tool/generate.dart turns it into lib/src/generated/)
 tool/                     export_contract.sh, golden_vectors.mjs
 docs/                     ARCHITECTURE, ROADMAP, SCAN, BENCHMARKS

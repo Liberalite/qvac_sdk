@@ -126,13 +126,13 @@ void main() {
           final questions = {
             'department': DecisionQuestion.choice(
               instructions: 'Which team should handle this ticket?',
-              criteria: ['billing', 'technical'],
+              criteria: {'billing': 'Payments and refunds', 'technical': 'Bugs and outages'},
             ),
             'urgency': DecisionQuestion.score(
               instructions: 'How urgent is this?',
               criteria: ['not urgent', 'somewhat urgent', 'very urgent'],
             ),
-            'refund': DecisionQuestion.noul(instructions: 'The customer asks for a refund.'),
+            'refund': DecisionQuestion.noul(instructions: 'Does the customer ask for a refund?'),
           };
           final one = await client.decide(
             modelId: id,
@@ -152,7 +152,7 @@ void main() {
           expect(batch, hasLength(2));
           expect(batch.first.answers['department']?.choice, 'technical');
           expect(batch.last.answers['department']?.choice, 'billing');
-          return 'department ${a['department']?.choice} (${a['department']?.confidence.toStringAsFixed(3)}), '
+          return 'department ${a['department']?.choice} (${a['department']?.confidence?.toStringAsFixed(3)}), '
               'urgency score ${a['urgency']?.score}, refund ${a['refund']?.noul?.toStringAsFixed(3)}; '
               'batch: ${batch.map((r) => r.answers['department']?.choice).join(', ')}';
         });

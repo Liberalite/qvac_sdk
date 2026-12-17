@@ -15,15 +15,16 @@ import 'package:crypto/crypto.dart';
 import 'package:qvac/io.dart';
 
 /// SHA-256 of each archive, from the release's
-/// `qvac-sdk-kotlin-0.26.0-SHA256SUMS` (read 2026-12-09).
+/// `qvac-sdk-kotlin-0.27.0-SHA256SUMS`, matching the digests GitHub's
+/// release API reports (both read 2026-12-17).
 const archiveSha256 = {
-  'llm': '9c678b688bcd66968205a129d2d3ac595e7508a4e80ccb214640d3b8c703eca1',
-  'aio': '5ca9e6443c46fe3998dd500acaac6c3a6a2f76fa707779ad9c6508dd615c0560',
-  'assistant': '84cc24aaccc254a9ea4b72cf86df364239d260d059014505bc3f41e180515e01',
-  'speech': '2bf1f167965bdcfecd8a95d1e3cea3f233c2c8715b94845b632ae9aee976c671',
-  'vision': '67800b2607ae8bc397122b90fe2a6fb93217faa9ba331cd55237077f5c5b6d02',
-  'media': '5a14aa64684cc0424cdfb43107056933ecee7a76287df305e30c2f6808250015',
-  'robotics': '10f2ac11d1c0f8b26967703b6a7ad13da7af83d60b66c75a00cfb510a1080269',
+  'llm': 'ff27e96e72665f23b270cb4522a2d9da4dcd1c000ceb600d2b1f5fea10e165b5',
+  'aio': 'ac1f0cc45f58ff393f65d2048cb36063ab66739c853363b9428d829fb0834806',
+  'assistant': '304a384ce5f6ae74be739647a5eff3aa288115b0819f735df27c80404e8b98ff',
+  'speech': '53daa90b652311eac91a200afcd86372152b1fe53ca695da6ac3e02af0d5dca1',
+  'vision': '75df94f4179b3952b06d19e576a09a7d0357340eedd79621b58a73806ac3f0f4',
+  'media': 'af6aa129de765272e672ff39e5321bc1993188a464661841f7932584ed78baa2',
+  'robotics': '5274fdce39e3ed54e763676959c8731099d84ed05374d95d98fb58a86b356dd1',
 };
 
 Future<void> main(List<String> args) async {

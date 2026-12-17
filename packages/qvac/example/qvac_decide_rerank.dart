@@ -3,8 +3,8 @@
 //
 //   dart run example/qvac_decide_rerank.dart [--decider LAYA_MULTILINGUAL_322M_Q8_0] [--reranker /path/reranker.gguf]
 //
-// The decider downloads on first use (348.4 MB). QVAC 0.26.0's registry has
-// no reranker; pass a local reranker GGUF to run that half.
+// The decider downloads on first use. QVAC 0.27.0's registry has no
+// reranker; pass a local reranker GGUF to run that half.
 import 'dart:io';
 
 import 'package:qvac/io.dart';
@@ -27,14 +27,14 @@ Future<void> main(List<String> args) async {
         'urgent': DecisionQuestion.noul(instructions: 'Does this need action today?'),
         'topic': DecisionQuestion.choice(
           instructions: 'What is this about?',
-          criteria: ['outage', 'social', 'billing'],
+          criteria: {'outage': 'Something is broken', 'social': 'A social plan', 'billing': 'Payments'},
         ),
       },
     );
     for (final r in results) {
       final topic = r.answers['topic'], urgent = r.answers['urgent'];
       stdout.writeln(
-        'topic ${topic?.choice} (${topic?.confidence.toStringAsFixed(2)}), '
+        'topic ${topic?.choice} (${topic?.confidence?.toStringAsFixed(2)}), '
         'urgent ${urgent?.noul?.toStringAsFixed(2)}',
       );
     }

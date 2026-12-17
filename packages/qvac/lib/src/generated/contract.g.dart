@@ -2,12 +2,12 @@
 // ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 
 /// The QVAC SDK version this contract was exported from.
-const String qvacContractVersion = '0.26.0';
+const String qvacContractVersion = '0.27.0';
 
 /// How a method answers: one reply, a stream of replies, or both directions streaming.
 enum QvacCallShape { requestReply, serverStream, duplex }
 
-/// Every method of the worker contract (54).
+/// Every method of the worker contract (58).
 enum QvacMethod {
   assessModelFit('assessModelFit', QvacCallShape.requestReply, hasProgress: false),
   audioEditStream('audioEditStream', QvacCallShape.serverStream, hasProgress: false),
@@ -34,11 +34,14 @@ enum QvacMethod {
   finetune('finetune', QvacCallShape.requestReply, hasProgress: true),
   getLoadedModelInfo('getLoadedModelInfo', QvacCallShape.requestReply, hasProgress: false),
   getModelInfo('getModelInfo', QvacCallShape.requestReply, hasProgress: false),
+  getReadiness('getReadiness', QvacCallShape.requestReply, hasProgress: false),
   getRuntimeCapabilities('getRuntimeCapabilities', QvacCallShape.requestReply, hasProgress: false),
+  getSessionUsage('getSessionUsage', QvacCallShape.requestReply, hasProgress: false),
   getSystemResources('getSystemResources', QvacCallShape.requestReply, hasProgress: false),
   heartbeat('heartbeat', QvacCallShape.requestReply, hasProgress: false),
   loadModel('loadModel', QvacCallShape.requestReply, hasProgress: true),
   loggingStream('loggingStream', QvacCallShape.serverStream, hasProgress: false),
+  mintSessionToken('mintSessionToken', QvacCallShape.requestReply, hasProgress: false),
   modelRegistryGetModel('modelRegistryGetModel', QvacCallShape.requestReply, hasProgress: false),
   modelRegistryList('modelRegistryList', QvacCallShape.requestReply, hasProgress: false),
   modelRegistrySearch('modelRegistrySearch', QvacCallShape.requestReply, hasProgress: false),
@@ -61,6 +64,7 @@ enum QvacMethod {
   upscaleStream('upscaleStream', QvacCallShape.serverStream, hasProgress: false),
   vectorIndex('vectorIndex', QvacCallShape.requestReply, hasProgress: false),
   videoStream('videoStream', QvacCallShape.serverStream, hasProgress: false),
+  watchReadiness('watchReadiness', QvacCallShape.serverStream, hasProgress: false),
   worldSceneStream('worldSceneStream', QvacCallShape.serverStream, hasProgress: false),
   worldStepStream('worldStepStream', QvacCallShape.serverStream, hasProgress: false);
 
@@ -566,8 +570,9 @@ abstract final class QvacVectorIndexStorage {
   static const String Q8 = "q8";
   static const String Q4 = "q4";
   static const String TURBOVEC_Q4 = "turbovec-q4";
+  static const String TURBOVEC_Q3 = "turbovec-q3";
   static const String TURBOVEC_Q2 = "turbovec-q2";
-  static const List<String> values = ["f32", "q8", "q4", "turbovec-q4", "turbovec-q2"];
+  static const List<String> values = ["f32", "q8", "q4", "turbovec-q4", "turbovec-q3", "turbovec-q2"];
 }
 
 abstract final class QvacVerbosity {
@@ -614,6 +619,7 @@ const Map<String, Map<String, int>> qvacErrorCodes = {
     'RPC_REQUEST_NOT_SENT': 50201,
     'RPC_RESPONSE_STREAM_NOT_CREATED': 50202,
     'SDK_NOT_FOUND_IN_NODE_MODULES': 50600,
+    'SESSION_CONNECT_UNAVAILABLE': 50210,
     'SESSION_INVALIDATED': 50208,
     'STREAM_ENDED_WITHOUT_RESPONSE': 50003,
     'WORKER_CRASHED': 50205,
@@ -648,6 +654,9 @@ const Map<String, Map<String, int>> qvacErrorCodes = {
     'DOWNLOAD_CANCELLED': 53001,
     'EMBED_FAILED': 52401,
     'EMBED_NO_EMBEDDINGS': 52402,
+    'ENDPOINT_CONNECTION_LOST': 53630,
+    'ENDPOINT_CONNECT_FAILED': 53631,
+    'ENDPOINT_PROTOCOL_INCOMPATIBLE': 53627,
     'FFMPEG_NOT_AVAILABLE': 53500,
     'FILE_NOT_FOUND': 53000,
     'HTTP_ERROR': 53003,
@@ -711,9 +720,12 @@ const Map<String, Map<String, int>> qvacErrorCodes = {
     'RPC_SERVER_OPERATION_FAILED': 52423,
     'RPC_UNKNOWN_REQUEST_TYPE': 53704,
     'SEEDING_NOT_SUPPORTED': 53008,
+    'SESSION_ENDPOINT_UNAVAILABLE': 53629,
     'SESSION_GRANT_INVALID': 53626,
     'SESSION_ID_CONFLICT': 53620,
+    'SESSION_LIMIT_EXCEEDED': 53632,
     'SESSION_NOT_OPEN': 53621,
+    'SESSION_TOKEN_REJECTED': 53628,
     'SET_CONFIG_FAILED': 53350,
     'TEXT_TO_SPEECH_FAILED': 52409,
     'TEXT_TO_SPEECH_STREAM_FAILED': 52415,

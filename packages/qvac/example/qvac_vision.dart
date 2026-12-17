@@ -41,7 +41,7 @@ Future<void> main(List<String> args) async {
       case 'depth':
         final model = option(args, '--model', '');
         if (model.isEmpty) {
-          throw ArgumentError('depth needs --model: QVAC 0.26.0 has no stereo-depth model to download');
+          throw ArgumentError('depth needs --model: QVAC 0.27.0 has no stereo-depth model to download');
         }
         final id = await loadFor(client, model, QvacModelType.ggmlStereoDepth);
         final map = await client.estimateDisparity(

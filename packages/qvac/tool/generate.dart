@@ -1,7 +1,7 @@
 // Generates Dart from the QVAC worker contract, the way the official Python
 // and Kotlin clients are generated:
 //
-//   dart run tool/generate.dart [contract-dir]      (default ../../contract/0.26.0)
+//   dart run tool/generate.dart [contract-dir]      (default ../../contract/0.27.0)
 //   dart format lib/src/generated
 //
 // Writes lib/src/generated/{contract,models,api}.g.dart. Deterministic: a test
@@ -10,7 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 
 void main(List<String> args) {
-  final dir = args.isNotEmpty ? args.first : '../../contract/0.26.0';
+  final dir = args.isNotEmpty ? args.first : '../../contract/0.27.0';
   final out = generate(dir);
   for (final entry in out.entries) {
     File('lib/src/generated/${entry.key}')

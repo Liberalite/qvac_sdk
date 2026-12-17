@@ -423,6 +423,51 @@ void main() {
     runtime.dispose();
   });
 
+  testWidgets('runtime: when a model loaded shows in the device\'s own time, not UTC', (tester) async {
+    // The worker sends an ISO time in UTC. On a machine whose zone is UTC
+    // the two read the same; run with TZ set elsewhere to see the bug.
+    final loadedAt = DateTime.utc(2026, 12, 17, 8, 5);
+    final worker = FakeWorker(
+      reply: (p) => switch (p['type']) {
+        'getLoadedModelInfo' => {
+          'type': 'getLoadedModelInfo',
+          'info': {
+            'modelId': p['modelId'],
+            'modelType': 'ggml-ocr',
+            'handlers': ['ocrStream'],
+            'loadedAt': loadedAt.toIso8601String(),
+          },
+        },
+        'getSystemResources' => {
+          'type': 'getSystemResources',
+          'capabilities': {
+            'cpu': {'status': 'unavailable'},
+            'memory': {
+              'totalBytes': {'status': 'unavailable'},
+            },
+            'gpus': {'status': 'unavailable'},
+          },
+        },
+        'getRuntimeCapabilities' => {'type': 'getRuntimeCapabilities', 'capabilities': <Object?>[]},
+        'state' => {'type': 'state', 'state': 'active'},
+        _ => baseReply(p),
+      },
+    );
+    final connection = onDevice(worker);
+    await QvacOcrController(connection).loadModel('/models/ocr.gguf');
+    final runtime = QvacRuntimeController(connection);
+    await _show(tester, QvacRuntimeView(controller: runtime));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(QvacRuntimeView));
+    final local = TimeOfDay.fromDateTime(loadedAt.toLocal()).format(context);
+    expect(find.textContaining('loaded $local'), findsOneWidget);
+    if (loadedAt.toLocal().timeZoneOffset != Duration.zero) {
+      final utc = TimeOfDay.fromDateTime(loadedAt).format(context);
+      expect(find.textContaining('loaded $utc'), findsNothing);
+    }
+    runtime.dispose();
+  });
+
   testWidgets('model catalog: search, open a model, see that it fits, download and load it with progress', (
     tester,
   ) async {

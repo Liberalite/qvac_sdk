@@ -9,7 +9,7 @@ import '../results.dart';
 import '../run.dart';
 import 'common.dart';
 
-/// The text calls of `@qvac/sdk` 0.26.0 beyond `completion`: `batchCompletion`,
+/// The text calls of `@qvac/sdk` 0.27.0 beyond `completion`: `batchCompletion`,
 /// `calcTokens`, `decide`, `rerank`, and the worker's tool loop,
 /// `completionOrchestrate`.
 mixin QvacTextCalls {
@@ -80,25 +80,31 @@ mixin QvacTextCalls {
   /// Answers typed [questions] about one [state] or each of [states] with a
   /// loaded decision model (such as `QvacModels.LAYA_421M_Q8_0`). Returns one
   /// [DecisionResult] per state, in input order: a list of one for [state].
-  /// [requestId] is what `cancel(requestId: ...)` takes.
+  /// [files] are images or audio clips as `data:` URLs, sent with every
+  /// state; they need a model loaded with `projectionModelSrc` whose
+  /// [DecisionModelInfo.images] or [DecisionModelInfo.audio] is true.
+  /// [requestId] is what `cancel(requestId: ...)` takes. An input too long
+  /// for the model fails with `REQUEST_VALIDATION_FAILED`; it is not cut to
+  /// fit.
   Future<List<DecisionResult>> decide({
     required String modelId,
     required Map<String, DecisionQuestion> questions,
     Object? state,
     List<Object?>? states,
-    int? maxLen,
-    int? headMaxLen,
+    List<String>? files,
     String? requestId,
   }) async {
     if ((state == null) == (states == null)) throw ArgumentError('Pass exactly one of state or states');
+    if (files != null && files.any((f) => !f.startsWith('data:'))) {
+      throw ArgumentError('Each file is a data: URL, such as data:image/png;base64,...');
+    }
     final reply = expectReply(
       await api.decide(
         modelId: modelId,
         questions: {for (final MapEntry(:key, :value) in questions.entries) key: value.toJson()},
         state: state,
         states: states,
-        maxLen: maxLen,
-        headMaxLen: headMaxLen,
+        files: files,
         requestId: requestId ?? newRequestId(),
       ),
       'decide',
@@ -142,9 +148,9 @@ mixin QvacTextCalls {
   /// throws, or a tool with no handler, is reported to the model as the
   /// tool's error, in words. The model calls tools only when it was loaded
   /// with `modelConfig: {'tools': true}`. [kvCache] (`true`, or a key of your
-  /// own) keeps the prompt cache between calls, as on [QvacClient.completion].
-  /// The JS SDK 0.26.0 has no function for this contract method; the name is
-  /// the contract's.
+  /// own) keeps the prompt cache between calls, as on [QvacClient.completion];
+  /// so does [reasoningEffort]. The JS SDK 0.27.0 has no function for this
+  /// contract method; the name is the contract's.
   CompletionOrchestrateRun completionOrchestrate({
     required String modelId,
     required List<ChatMessage> history,
@@ -152,6 +158,7 @@ mixin QvacTextCalls {
     required Map<String, QvacToolHandler> toolHandlers,
     int? maxToolTurns,
     Map<String, Object?>? generationParams,
+    String? reasoningEffort,
     bool? captureThinking,
     Map<String, Object?>? toolSearch,
     String? toolDialect,
@@ -159,6 +166,7 @@ mixin QvacTextCalls {
     Object? kvCache,
     Map<String, Object?>? responseFormat,
   }) {
+    final params = withReasoningEffort(generationParams, reasoningEffort);
     final requestId = newRequestId();
     final results = StreamController<List<int>>();
     final calls = <ToolCallRecord>[];
@@ -207,7 +215,7 @@ mixin QvacTextCalls {
         tools: tools,
         stream: true,
         maxToolTurns: maxToolTurns,
-        generationParams: generationParams,
+        generationParams: params,
         captureThinking: captureThinking,
         toolSearch: toolSearch,
         toolDialect: toolDialect,
@@ -248,6 +256,19 @@ mixin QvacTextCalls {
 /// call's arguments and returns any JSON value, which the model reads.
 typedef QvacToolHandler = FutureOr<Object?> Function(Map<String, Object?> arguments);
 
+/// How hard a reasoning model thinks, the `reasoningEffort` of
+/// [QvacClient.completion], [QvacTextCalls.completionOrchestrate] and
+/// [BatchPrompt]. Each model takes only some of these.
+abstract final class QvacReasoningEffort {
+  static const String minimal = 'minimal';
+  static const String low = 'low';
+  static const String medium = 'medium';
+  static const String high = 'high';
+  static const String xhigh = 'xhigh';
+  static const String max = 'max';
+  static const List<String> values = [minimal, low, medium, high, xhigh, max];
+}
+
 // ----------------------------------------------------------------- batches
 
 /// One prompt of a [QvacTextCalls.batchCompletion], the JS `BatchPrompt`.
@@ -256,6 +277,7 @@ class BatchPrompt {
     required this.history,
     this.id,
     this.generationParams,
+    this.reasoningEffort,
     this.responseFormat,
     this.tools,
     this.toolSearch,
@@ -265,6 +287,10 @@ class BatchPrompt {
   final String? id;
   final List<ChatMessage> history;
   final Map<String, Object?>? generationParams;
+
+  /// How hard a reasoning model thinks for this prompt, as on
+  /// [QvacClient.completion].
+  final String? reasoningEffort;
   final Map<String, Object?>? responseFormat;
   final List<Map<String, Object?>>? tools;
   final Map<String, Object?>? toolSearch;
@@ -272,7 +298,7 @@ class BatchPrompt {
   Map<String, Object?> toJson() => {
     'id': ?id,
     'history': [for (final m in history) m.toJson()],
-    'generationParams': ?generationParams,
+    'generationParams': ?withReasoningEffort(generationParams, reasoningEffort),
     'responseFormat': ?responseFormat,
     if (tools != null && tools!.isNotEmpty) 'tools': tools,
     'toolSearch': ?toolSearch,
@@ -443,39 +469,37 @@ class CompletionOrchestrateRun extends QvacRun<CompletionEvent, CompletionOrches
 // ---------------------------------------------------------------- decisions
 
 /// One question of [QvacTextCalls.decide], keyed by its name in the map.
+/// [instructions] say what the question asks: most decision models need
+/// them, a few have a default or refuse them.
 class DecisionQuestion {
-  /// Pick one of [criteria]: a list of options, or a map from each option to
-  /// what it means.
-  DecisionQuestion.choice({required Object instructions, required Object criteria, List<int>? optionOrder})
-    : _json = {'type': 'choice', 'instructions': instructions, 'criteria': criteria, 'optionOrder': ?optionOrder};
+  /// Pick one of [criteria]: each option's key mapped to what it means.
+  /// The answer's [DecisionAnswer.choice] is the key picked.
+  DecisionQuestion.choice({Object? instructions, required Map<String, Object?> criteria})
+    : _json = {'type': 'choice', 'instructions': ?instructions, 'criteria': criteria};
 
-  /// Score against [criteria], each a level of the scale.
-  DecisionQuestion.score({required Object instructions, required List<Object> criteria, List<int>? optionOrder})
-    : _json = {'type': 'score', 'instructions': instructions, 'criteria': criteria, 'optionOrder': ?optionOrder};
+  /// Score against [criteria], the levels of the scale, lowest first. The
+  /// model's [DecisionModelInfo.scoreLevels] bounds how many it takes.
+  DecisionQuestion.score({Object? instructions, required List<Object> criteria})
+    : _json = {'type': 'score', 'instructions': ?instructions, 'criteria': criteria};
 
-  /// A yes-or-no question answered as a probability ("noul"). [whenTrue] and
-  /// [whenFalse] say what each answer means; [labels] name them.
-  DecisionQuestion.noul({
-    required Object instructions,
-    Object? whenTrue,
-    Object? whenFalse,
-    ({String trueLabel, String falseLabel})? labels,
-    List<int>? optionOrder,
-  }) : _json = {
-         'type': 'noul',
-         'instructions': instructions,
-         if (whenTrue != null || whenFalse != null) 'criteria': {'true': ?whenTrue, 'false': ?whenFalse},
-         if (labels != null) 'labels': {'true': labels.trueLabel, 'false': labels.falseLabel},
-         'optionOrder': ?optionOrder,
-       };
+  /// A yes-or-no question answered as a number from 0 to 1 ("noul"): the
+  /// probability of true, or a normalized rating, as the model's
+  /// [DecisionModelInfo.noul] says. [whenTrue] and [whenFalse] say what each
+  /// answer means.
+  DecisionQuestion.noul({Object? instructions, Object? whenTrue, Object? whenFalse})
+    : _json = {
+        'type': 'noul',
+        'instructions': ?instructions,
+        if (whenTrue != null || whenFalse != null) 'criteria': {'true': ?whenTrue, 'false': ?whenFalse},
+      };
 
   final Map<String, Object?> _json;
   Map<String, Object?> toJson() => _json;
 }
 
 /// One answer of a [DecisionResult]. [type] says which fields are set:
-/// `choice` ([choice], [probabilities]), `score` ([score], [legend],
-/// [probabilities]) or `noul` ([noul]).
+/// `choice` ([choice], [probabilities], [confidence]), `score` ([score],
+/// [legend], [probabilities], [confidence]) or `noul` ([noul]).
 class DecisionAnswer {
   const DecisionAnswer(this.raw);
 
@@ -483,23 +507,20 @@ class DecisionAnswer {
   final Map<String, Object?> raw;
 
   String get type => asString(raw['type']) ?? '';
-  double get confidence => asDouble(raw['confidence']) ?? 0;
-  double get answerConfidence => asDouble(raw['answerConfidence']) ?? 0;
 
-  /// How likely acting on this answer is right (`action.actProbability`).
-  double get actProbability => asDouble(asMap(raw['action'])?['actProbability']) ?? 0;
+  /// How sure the model is, for `choice` and `score` answers.
+  double? get confidence => asDouble(raw['confidence']);
 
-  /// The option picked, for a `choice` question.
-  Object? get choice => raw['choice'];
+  /// The key of the option picked, for a `choice` question.
+  String? get choice => asString(raw['choice']);
 
-  /// The score, for a `score` question.
+  /// The expected level (or the median level, as the model's
+  /// [DecisionModelInfo.score] says), for a `score` question.
   double? get score => asDouble(raw['score']);
 
-  /// What each score level means, for a `score` question.
-  Map<String, String> get legend => {
-    for (final MapEntry(:key, :value) in (asMap(raw['legend']) ?? const {}).entries)
-      if (value is String) key: value,
-  };
+  /// Each level's description as the model read it, by level index, for a
+  /// `score` question.
+  Map<String, Object?> get legend => asMap(raw['legend']) ?? const {};
 
   /// Each option's probability, for `choice` and `score` questions.
   Map<String, double> get probabilities => {
@@ -507,7 +528,7 @@ class DecisionAnswer {
       if (value is num) key: value.toDouble(),
   };
 
-  /// The probability of "true", for a `noul` question.
+  /// The answer to a `noul` question, from 0 to 1.
   double? get noul => asDouble(raw['noul']);
 }
 
@@ -518,12 +539,6 @@ class DecisionUsage {
 
   int get inputTokens => asInt(raw['inputTokens']) ?? 0;
   int get outputTokens => asInt(raw['outputTokens']) ?? 0;
-  int get stateTokens => asInt(raw['stateTokens']) ?? 0;
-  int get stateTokensDropped => asInt(raw['stateTokensDropped']) ?? 0;
-
-  /// True when the state was cut to fit the model.
-  bool get truncated => asBool(raw['truncated']) ?? false;
-  List<String> get truncatedQuestions => asStrings(raw['truncatedQuestions']);
 }
 
 /// The answers about one state, the JS `DecisionResult`.

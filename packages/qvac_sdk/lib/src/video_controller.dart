@@ -21,7 +21,7 @@ class QvacVideoController extends QvacFeatureController {
   @override
   String get onDeviceOnly => 'Video';
 
-  /// Wan 2.2 TI2V 5B in the 0.26.0 registry: the model, then its companions
+  /// Wan 2.2 TI2V 5B in the 0.27.0 registry: the model, then its companions
   /// with the `modelConfig` key each one goes under.
   static final QvacModel wan = QvacModels.WAN2_2_TI2V_5B_Q5_K_S;
   static final Map<String, QvacModel> wanParts = {
@@ -139,7 +139,7 @@ class QvacWorldController extends QvacFeatureController {
   @override
   String get onDeviceOnly => 'Worlds';
 
-  /// ABot World 0.5B in the 0.26.0 registry: the model, then its companions
+  /// ABot World 0.5B in the 0.27.0 registry: the model, then its companions
   /// with the `modelConfig` key each one goes under.
   static final QvacModel abot = QvacModels.ABOT_WORLD_0_5B_Q8_0;
   static final Map<String, QvacModel> abotParts = {

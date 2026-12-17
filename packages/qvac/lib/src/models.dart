@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 /// Canonical model types (engines) of the worker contract, from
-/// `contract/0.26.0/schema.json` `constants.ModelType`.
+/// `contract/0.27.0/schema.json` `constants.ModelType`.
 abstract final class ModelType {
   /// GGUF chat and completion models (llama.cpp).
   static const String llm = 'llamacpp-completion';

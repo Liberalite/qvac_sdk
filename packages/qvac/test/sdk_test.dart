@@ -1,6 +1,6 @@
 // The typed SDK layer: every JS-named function against a scripted worker.
-// Payloads are checked against the shapes @qvac/sdk 0.26.0 sends (its dist),
-// replies against contract/0.26.0/schema.json.
+// Payloads are checked against the shapes @qvac/sdk 0.27.0 sends (its dist),
+// replies against contract/0.27.0/schema.json.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';

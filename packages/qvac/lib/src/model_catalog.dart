@@ -22,7 +22,7 @@ class QvacModel {
 
   /// A `ModelRegistryEntry` from `modelRegistryList`, `modelRegistrySearch` or
   /// `modelRegistryGetModel`. Its [src] is `registry://<source>/<path>`, the
-  /// rule every model in `contract/0.26.0/models.json` follows.
+  /// rule every model in `contract/0.27.0/models.json` follows.
   factory QvacModel.fromRegistryEntry(Map<String, Object?> entry) {
     int? n(String key) => (entry[key] as num?)?.toInt();
     final source = entry['registrySource'] as String;

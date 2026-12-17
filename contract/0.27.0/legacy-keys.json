@@ -156,12 +156,7 @@
   },
   "LoadModelSrcRequestLlamacppDecisionModelConfig": {
     "batch_size": "batchSize",
-    "flash_attn": "flashAttention",
-    "gpu_layers": "gpuLayers",
-    "main-gpu": "mainGpu",
-    "split-mode": "splitMode",
-    "tensor-split": "tensorSplit",
-    "threads-batch": "threadsBatch"
+    "gpu_layers": "gpuLayers"
   },
   "LoadModelSrcRequestLlamacppRerankModelConfig": {
     "batch_size": "batchSize",
