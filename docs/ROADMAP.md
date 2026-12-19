@@ -10,8 +10,8 @@ Sizes are rough estimates for one engineer, not measurements. Each phase ends wi
 | 1 | Desktop production: macOS, Windows, Linux | Runs on every desktop; Apple notarization and model tests in CI are left |
 | 2 | Android | Built; not yet run on a real phone |
 | 3 | iOS | Built and run on the Simulator; not yet on a real iPhone |
-| 4 | Web, inside the browser | Research only: QVAC has no browser engine |
-| 5 | 1.0 on pub.dev | Ready (0.1.0); publishing is the owner's call |
+| 4 | Web, inside the browser | Not started: QVAC 0.27.0 runs chat models in a browser from its JS SDK; Dart does not reach it yet |
+| 5 | 1.0 on pub.dev | 0.1.0 is on pub.dev since 2026-12-19; 1.0 is open |
 
 Phases 2 and 3 build on phase 1; phase 5 waits for 2 and 3 to run on real phones.
 
@@ -86,11 +86,11 @@ Exit test: an iPhone runs the example app on device, signed with a free Apple ac
 
 ## Phase 4: web, in the browser
 
-QVAC has no browser runtime today; a web app reaches QVAC only through a server it chooses itself. Running in the browser would mean a WebGPU or WebAssembly build of the engines and a worker port to Web Workers. That is a question for the QVAC team rather than for this plugin. A spike would measure one small model's speed in a WebGPU llama.cpp build against the same prompts as [BENCHMARKS.md](BENCHMARKS.md).
+From Dart, a web app reaches QVAC only through a server it chooses itself. QVAC 0.27.0 (2026-12-14) added a browser build of its JS SDK: the worker runs as a Dedicated Worker and the LLM engine as WebAssembly, on WebGPU when the browser has an adapter with `shader-f16` and on the CPU otherwise. It covers chat models only (load, completion, batches, the fit check, fine-tuning). This phase is to reach that worker from Dart on the web, behind the same `QvacClient`; nothing here has been built or measured yet.
 
-## Phase 5: 1.0 on pub.dev (0.1.0 ready 2026-12-09; publishing is the owner's call)
+## Phase 5: 1.0 on pub.dev (0.1.0 published 2026-12-19)
 
-### 0.1.0: eight packages, ready for pub.dev
+### 0.1.0: eight packages, on pub.dev
 
 | Package | What it is | pana (2026-12-09) | Platforms |
 |---|---|---|---|
@@ -105,7 +105,7 @@ QVAC has no browser runtime today; a web app reaches QVAC only through a server 
 
 The seven that depend on another package here cannot resolve on their own until it is on pub.dev, so pana (0.23.19) scored copies that point at the local packages by path. Every missing point is that measuring setup or not yet on GitHub: 20 for the path dependencies (pana's only analysis findings), and for the four new packages 10 for the repository check, which reads their pubspec from GitHub's `main` (they reach `main` when this branch merges). Every other section scored full. `dart doc --dry-run`: 0 warnings and 0 errors in all eight.
 
-Publishing order (each needs the ones before it on pub.dev; the owner runs these, in each package's folder):
+Publishing order for the next version (each needs the ones before it on pub.dev; the owner's call, in each package's folder). pub.dev accepts about 4 brand-new packages every few minutes:
 
 ```bash
 cd packages/qvac && dart pub publish --dry-run && dart pub publish

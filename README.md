@@ -91,7 +91,13 @@ Every other screen works the same way: pick it in the side menu, press **Run on 
 | [`qvac_cli`](packages/qvac_cli) | the terminal | `qvac_cli setup`, `chat`, `transcribe`, `models`, `fit` and a tool-calling `bench` |
 | [`dartantic_qvac`](packages/dartantic_qvac) | dartantic_ai apps | `Agent('qvac:QWEN3_1_7B_INST_Q4')`: chat, tools, typed output and embeddings on device |
 
-All eight are version 0.1.0 and ready for pub.dev; publishing is the owner's call.
+All eight are on pub.dev at version 0.1.0, since 2026-12-19: [`qvac`](https://pub.dev/packages/qvac), [`qvac_sdk`](https://pub.dev/packages/qvac_sdk), [`qvac_cli`](https://pub.dev/packages/qvac_cli), [`dartantic_qvac`](https://pub.dev/packages/dartantic_qvac) and the four platform packages `qvac_sdk` brings with it.
+
+```bash
+flutter pub add qvac_sdk             # a Flutter app
+dart pub add qvac                    # any Dart program
+dart pub global activate qvac_cli    # the terminal tool
+```
 
 ## What works today
 
@@ -103,7 +109,7 @@ All eight are version 0.1.0 and ready for pub.dev; publishing is the owner's cal
 | Linux, Windows | **The worker starts and answers** on Ubuntu (x64, arm64) and Windows x64, also inside the example app, in CI on every pull request ([SUPPORT.md](docs/SUPPORT.md#ci)). No model run there yet. | Same code as macOS. |
 | Android 10+, arm64 phone | **Built, not yet run on a phone:** the worker runs in the app on Bare Kit behind a byte pipe; the arm64 APK builds and carries it ([SUPPORT.md](docs/SUPPORT.md#android)). Older and 32-bit phones and emulators: not supported, with the reason. | Works (HTTP) |
 | iOS 17+, iPhone and iPad | **Built, run on the simulator, not yet on an iPhone:** the worker runs in the app on Bare Kit (JavaScriptCore, so a free Apple account can sign) behind the same byte pipe; the signed device build carries it ([SUPPORT.md](docs/SUPPORT.md#ios)). iOS 15 and 16: not supported, with the reason. | Works (HTTP) |
-| Web | Not possible: a browser has no Bare runtime | Works (HTTP); the example builds for web |
+| Web | Not in these packages: a browser has no Bare runtime (QVAC 0.27.0 runs chat models in a browser through its own JS SDK) | Works (HTTP); the example builds for web |
 
 Every OS, version and CPU, each marked measured or from QVAC's docs, is in [docs/SUPPORT.md](docs/SUPPORT.md). `QvacSupport` applies that table at run time. `connectQvac` runs QVAC on the device only: where it cannot run, it throws `QvacNotSupportedException` with the plain reason, and it never switches to a server by itself (owner decision, 2026-12-09: QVAC's promise is that no data leaves the device).
 
@@ -302,7 +308,7 @@ for p in qvac_sdk_platform_interface qvac_sdk_android qvac_sdk_ios qvac_sdk_desk
 1. **Desktop production (in progress):** done: typed Dart generated from the contract, registry models with download progress, the fit check, duplex streams with live transcription, and a signed, sandboxed macOS app that carries Bare and the bundled worker. Left: speech output helpers, the Windows and Linux app folders, CI on three systems.
 2. **Android (built, waiting for a phone):** Bare Kit runs Tether's own Android worker; Kotlin only pipes bytes, so the same Dart `bare-rpc` client runs on every platform. Left: the run on a phone.
 3. **iOS (built, waiting for the iPhone):** QVAC's iOS worker and add-ons, built with QVAC's own bundler into a Swift package, run on Bare Kit; Swift only pipes bytes. Left: the run on an iPhone.
-4. **Web:** a server the app chooses is the only route today; an in-browser WebGPU engine is a research question for the QVAC team.
+4. **Web:** a server the app chooses is the only route from Dart today; QVAC 0.27.0 runs chat models in the browser through its JS SDK (WebAssembly, on WebGPU where the browser has it), and reaching that worker from Dart is the next step.
 5. **Later:** QVAC's peer-to-peer offload for phones that can run QVAC but are slow. The calls are there (`startRpcServer`, `discoverRpcServers`); serving needs a worker bundled with QVAC's RPC server provider, which `bundle_runtime` cannot add yet.
 
 Each phase has its steps, size estimate and exit test in [docs/ROADMAP.md](docs/ROADMAP.md). What was read to build this, with versions and commits, is in [docs/SCAN.md](docs/SCAN.md).
