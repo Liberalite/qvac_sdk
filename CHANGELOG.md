@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased: QVAC SDK 0.27.0
+## 0.1.0 (2026-12-19): on pub.dev
+
+The eight packages are on pub.dev, from commit c3bd996. The sections below
+marked 0.1.0 are what is in it.
+
+- `qvac` takes any `bare_stow_host` 0.1.x, not only 0.1.0.
+- Docs: QVAC 0.27.0 has a browser build in its JS SDK; the roadmap said QVAC
+  had none.
+
+## 0.1.0: QVAC SDK 0.27.0
 
 Every package now speaks QVAC SDK 0.27.0 (released 2026-12-14). Still
 version 0.1.0 everywhere: nothing was on pub.dev yet.
@@ -52,7 +61,7 @@ version 0.1.0 everywhere: nothing was on pub.dev yet.
   `qvac serve` today), FLUX.2 on Core ML and decisions on 0.27.0 (their
   models are not downloaded here), and Tether's new iOS worker frameworks.
 
-## Unreleased: Tether's own Dart packages
+## 0.1.0: Tether's own Dart packages
 
 Tether publishes Dart packages for the layers this repo had ported
 (`compact_encoding`, `bare_rpc`, `bare_stow_host`, `bare_kit`,
@@ -83,7 +92,7 @@ is used where it does the same job (measured reasons per package in
 - `test/wire_test.dart` also checks the bare-stow frames against the JS
   `bare-stow-protocol` bytes.
 
-## Unreleased: every feature run on its real model
+## 0.1.0: every feature run on its real model
 
 The features that had run only against a scripted worker ran on the models
 the owner approved on 2026-12-10, on an M5 Max (numbers in
@@ -135,7 +144,7 @@ the owner approved on 2026-12-10, on an M5 Max (numbers in
   showcase run (`--dart-define=QVAC_SHOWCASE=1`), which drives every screen
   of the macOS app on its real model and saves the screenshots in the README.
 
-## Unreleased: Flutter for every feature, the file picker, the federated split
+## 0.1.0: Flutter for every feature, the file picker, the federated split
 
 The Flutter side catches up with `qvac`: every feature group the contract
 covers has a controller and a ready-made screen (owner, 2026-12-09: "the
@@ -170,7 +179,7 @@ absolute best of the best utilities for QVAC in Flutter").
   macos --release` fail in the AOT snapshotter (`_window_macos.dart`); the
   example asks for a file path on a page instead.
 
-## Unreleased: 100% of the worker contract in `qvac`
+## 0.1.0: 100% of the worker contract in `qvac`
 
 Every method of QVAC's worker contract has an easy typed function (owner,
 2026-12-09: "100% complete, so the future is only maintenance and
@@ -214,7 +223,7 @@ extension"). Before: 21 of 54.
   translation, EmbeddingGemma, Supertonic speech, Qwen3 600M, Llama 3.2 1B).
 
 Version 0.1.0, ready for pub.dev, and two new packages (roadmap phase 5).
-Nothing is published: that is the owner's call.
+Published on 2026-12-19.
 
 - `qvac` and `qvac_sdk` are version 0.1.0, without `publish_to: none`;
   `qvac_sdk` depends on `qvac: 0.1.0`, which the workspace resolves to the
