@@ -12,6 +12,10 @@
 - `connectQvac()` in a Flutter web app starts that worker: in a Flutter web
   build in Chromium it connected in 210 ms on WebGPU and Qwen3 0.6B chatted
   at 73 tokens per second. `QvacSupport` calls a browser documented for chat.
+- CI: the `models` job also loads Qwen3 600M in Chrome on QVAC's browser
+  worker and chats (`test/live_browser_test.dart`; a VM helper serves the
+  worker and the model with CORS, and the page starts the worker from a
+  same-origin blob).
 - Android: QVAC ran on Android for the first time here, on an arm64
   emulator (Android 15, API 35, `llm` runtime, QVAC 0.27.0): the worker
   starts in the app in 380 to 597 ms, answers, stops with exit code 0, and
