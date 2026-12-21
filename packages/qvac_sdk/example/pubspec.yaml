@@ -4,13 +4,14 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.13.0
 
 resolution: workspace
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   qvac_sdk:
     path: ..
 

@@ -35,7 +35,7 @@ Not pictured: **Video**, because one clip takes about 14 minutes and at the scre
 
 ## Run it yourself on a Mac
 
-Needs an Apple silicon Mac with Flutter 3.47.9 and Xcode, and Node.js 22.21 or newer (only to download QVAC's runtime once). Each step says what you see when it worked.
+Needs an Apple silicon Mac with Flutter 3.47.9 or newer and Xcode, and Node.js 22.21 or newer (only to download QVAC's runtime once). Each step says what you see when it worked.
 
 1. Get the code.
    ```bash

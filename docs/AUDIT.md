@@ -31,7 +31,7 @@ This is a script for an independent auditor: another AI agent (for example a Gem
 ### 0. Set up and record the starting point
 
 1. **Machine:** an Apple Silicon Mac covers every check. A Linux x64 or Windows x64 machine is needed only for the desktop rows of C4.
-2. **Tools:** Flutter 3.47.9 (pinned in CI; newer Flutter needs a different `test` version), Node.js 22.21+ with npm, Xcode for the iOS build, and the Android SDK and NDK for the APK.
+2. **Tools:** Flutter 3.47.9 or newer (CI runs 3.47.9 and the newest stable), Node.js 22.21+ with npm, Xcode for the iOS build, and the Android SDK and NDK for the APK.
 3. Clone and record the commit:
    ```bash
    git clone https://github.com/Liberalite/qvac_sdk.git && cd qvac_sdk && git rev-parse HEAD && flutter --version && dart --version && node --version

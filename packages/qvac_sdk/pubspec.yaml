@@ -2,7 +2,7 @@ name: qvac_sdk
 description: >-
   Unofficial Flutter SDK for Tether's QVAC local AI: runs the QVAC worker on
   device on macOS, Windows, Linux, Android and iOS, with chat, voice and search.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Liberalite/qvac_sdk/tree/main/packages/qvac_sdk
 issue_tracker: https://github.com/Liberalite/qvac_sdk/issues
 topics:
@@ -13,14 +13,15 @@ topics:
   - qvac
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.41.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 resolution: workspace
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   qvac: ^0.1.0
   qvac_sdk_android: ^0.1.0
   qvac_sdk_desktop: ^0.1.0

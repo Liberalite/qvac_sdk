@@ -1,5 +1,22 @@
 # Changelog
 
+## qvac_sdk 0.1.1
+
+- `qvac_sdk`'s screens and its example use Flutter's `material_ui` instead
+  of `package:flutter/material.dart`. Measured on Flutter 3.50.0: inside an
+  app on `material_ui` (what `flutter create` makes today) a screen on the
+  old library shows Material's default purple, not the app's colours; and
+  the other way round too, so apps still on the old library move with
+  `dart fix --apply --code=migrate_design_widgets`. pub.dev took 10 points
+  off 0.1.0 for the old import.
+- `qvac_sdk` needs Flutter 3.47+ and Dart 3.13+ (`material_ui` 1.14 does).
+- The repo installs and passes on Flutter 3.50 as well as 3.47.9: the
+  dev-only `test` package may be 1.31.1 to 1.34.x, so pub picks the one that
+  matches each Flutter's `test_api`.
+- CI: a job on the newest stable Flutter, and a models job that downloads
+  Qwen3 600M, Supertonic 3, Whisper Tiny and Silero VAD on Linux and Windows
+  and chats, speaks and hears the speech back.
+
 ## 0.1.0 (2026-12-19): on pub.dev
 
 The eight packages are on pub.dev, from commit c3bd996. The sections below
