@@ -1,0 +1,6 @@
+
+# Made by the browser example's steps: Tether's worker and engine (43 MB), the
+# compiled page and a local model. Never committed, never published.
+example/web/qvac/
+example/web/main.dart.js*
+example/web/*.gguf

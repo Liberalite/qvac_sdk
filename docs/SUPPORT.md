@@ -42,7 +42,7 @@ The app itself keeps Flutter's minimums: Android 7 (API 24), iOS 15, macOS 12. E
 | iOS, iPadOS | 15, 16 | arm64 | not supported | QVAC docs: iOS 17+; the app installs and runs, the plugin refuses the worker |
 | iOS | 17+ | the iOS Simulator | untested | QVAC's platform table lists simulators, its Expo guide says physical devices only; measured: the worker starts and answers there when the app opts in |
 | iOS | 17+, real device, under 4 GB | arm64 | untested | QVAC recommends 4 GB |
-| Web | any browser | any | not supported | a browser has no Bare runtime |
+| Web | a browser with module workers and WebAssembly | any | **on device, chat models** (`package:qvac/web.dart`; WebGPU when present, else the CPU) | QVAC 0.27.0's browser build; measured 2026-12-21 in Chromium on an M5 Max: WebGPU found, the worker started in 94 to 100 ms, Qwen3 0.6B loaded in 4.0 to 4.2 s and chatted at 44 to 73 tokens per second on the GPU; `qvac_sdk`'s `connectQvac` does not use it yet |
 
 Memory: QVAC's docs say 2 GB minimum, 4 GB recommended. Memory is counted in GB as devices are sold (10⁹ bytes, rounded), because a "4 GB" phone reports less than 4 GiB to apps (an iPhone 11 about 3.98 billion bytes). Below 4 GB a device the table calls on-device becomes untested; below 2 GB it is not supported. Before a registry model loads, `QvacSupport.checkFit` asks the worker whether it fits; the controllers refuse a model that does not, with the worker's reason, before downloading anything.
 

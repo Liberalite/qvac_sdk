@@ -39,6 +39,12 @@ jobs:
       - run: dart analyze packages/qvac packages/qvac_cli packages/dartantic_qvac
       - run: dart test -x live
         working-directory: packages/qvac
+      - name: The browser worker in Chrome, and the browser example compiles
+        if: runner.os == 'Linux'
+        working-directory: packages/qvac
+        run: |
+          dart test -p chrome test/browser_worker_test.dart
+          dart compile js example/web/main.dart -o "$RUNNER_TEMP/main.dart.js"
       - run: dart test -x live
         working-directory: packages/qvac_cli
       - run: dart test -x live
