@@ -1,5 +1,39 @@
 # Changelog
 
+## qvac_sdk 0.1.1, qvac 0.1.1, qvac_sdk_android 0.1.1
+
+- Android: QVAC ran on Android for the first time here, on an arm64
+  emulator (Android 15, API 35, `llm` runtime, QVAC 0.27.0): the worker
+  starts in the app in 380 to 597 ms, answers, stops with exit code 0, and
+  Qwen3 0.6B chats at 121 to 206 tokens per second. QVAC's docs name real
+  phones only, so an emulator is now untested (not unsupported) and starts
+  the worker only when the app opts in, in Dart and in the Kotlin plugin.
+- iOS on QVAC 0.27.0: `install_ios_runtime llm` built the runtime in 73 s
+  (QVAC's bundle check passed, Bare 1.40.1); on an iPhone 17 simulator the
+  worker starts in 355 to 358 ms and Qwen3 0.6B chats at 297 tokens per
+  second.
+- Decisions on QVAC 0.27.0, with its new LAYA multilingual file (356.9 MB):
+  the ticket went to billing (confidence 1.000), refund 0.995, and the batch
+  of two to technical and billing.
+
+- `qvac_sdk`'s screens and its example use Flutter's `material_ui` instead
+  of `package:flutter/material.dart`. Measured on Flutter 3.50.0: inside an
+  app on `material_ui` (what `flutter create` makes today) a screen on the
+  old library shows Material's default purple, not the app's colours; and
+  the other way round too, so apps still on the old library move with
+  `dart fix --apply --code=migrate_design_widgets`. pub.dev took 10 points
+  off 0.1.0 for the old import.
+- `qvac_sdk` needs Flutter 3.47+ and Dart 3.13+ (`material_ui` 1.14 does).
+- The repo installs and passes on Flutter 3.50 as well as 3.47.9: the
+  dev-only `test` package may be 1.31.1 to 1.34.x, so pub picks the one that
+  matches each Flutter's `test_api`.
+- Video at Tether's trained size (1280 x 704, 121 frames), measured on QVAC
+  0.27.0: 8,230 s on an M5 Max; the subject is clear and steady, the
+  background shows a block pattern. README shows one frame.
+- CI: a job on the newest stable Flutter, and a models job that downloads
+  Qwen3 600M, Supertonic 3, Whisper Tiny and Silero VAD on Linux and Windows
+  and chats, speaks and hears the speech back.
+
 ## 0.1.0 (2026-12-19): on pub.dev
 
 The eight packages are on pub.dev, from commit c3bd996. The sections below

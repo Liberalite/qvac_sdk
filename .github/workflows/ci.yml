@@ -2,8 +2,9 @@ name: ci
 
 # The Dart unit tests run on Linux only on pushes and pull requests; run them
 # on macOS and Windows by hand from the Actions tab. The runtime and app jobs
-# start the real QVAC worker on every desktop, with no model downloaded or
-# loaded.
+# start the real QVAC worker on every desktop, with no model. The models job
+# downloads small real models on Linux and Windows and chats, speaks and
+# transcribes with them. flutter-stable checks the newest stable Flutter.
 on:
   push:
     branches: [main]
@@ -69,6 +70,72 @@ jobs:
         working-directory: packages/qvac_sdk/example
       - run: flutter build web
         working-directory: packages/qvac_sdk/example
+
+  flutter-stable:
+    # Today's stable Flutter, not pinned: the packages and their tests must
+    # also work on the newest release (pub picks the matching `test`).
+    name: flutter (newest stable)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: dart analyze packages/qvac packages/qvac_cli packages/dartantic_qvac
+      - run: flutter analyze packages/qvac_sdk packages/qvac_sdk_platform_interface packages/qvac_sdk_android packages/qvac_sdk_ios packages/qvac_sdk_desktop packages/qvac_sdk/example
+      - run: dart test -x live
+        working-directory: packages/qvac
+      - run: flutter test
+        working-directory: packages/qvac_sdk
+      - run: flutter test
+        working-directory: packages/qvac_sdk/example
+
+  models:
+    # Real models on machines with no GPU and nothing installed beforehand:
+    # download Qwen3 600M (about 382 MB), chat with it; download Supertonic 3
+    # (about 85 MB), speak a sentence streamed in pieces; download Whisper
+    # Tiny (about 78 MB) and Silero VAD, and hear the sentence back. The
+    # models are cached between runs.
+    name: models (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, host: linux-x64 }
+          - { os: windows-latest, host: win32-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Where the runtime goes
+        run: echo "QVAC_SDK_DIR=$RUNNER_TEMP/qvac-runtime/node_modules/@qvac/sdk" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.qvac/models
+          key: qvac-models-${{ matrix.host }}-qwen3-600m-whisper-tiny-silero-supertonic3
+      - run: flutter pub get
+      - name: Install the pinned runtime
+        working-directory: packages/qvac
+        run: dart run qvac:install_runtime "$RUNNER_TEMP/qvac-runtime"
+      - name: Download, chat, speak and hear it back
+        working-directory: packages/qvac
+        env:
+          QVAC_LIVE_DOWNLOAD: '1'
+        run: dart test -t live test/live_phase1_test.dart -r expanded
 
   runtime:
     # Installs the pinned QVAC runtime from npm, makes the self-contained

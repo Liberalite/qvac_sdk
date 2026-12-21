@@ -53,7 +53,7 @@ class ServerChatBackend implements QvacChatBackend {
 
   /// Chat through an existing [client]; [closeClient] says whether [close]
   /// also closes it.
-  ServerChatBackend.client(this.client, {bool closeClient = true}) : _closeClient = closeClient;
+  ServerChatBackend.client(this.client, {this._closeClient = true});
 
   final QvacServerClient client;
   final bool _closeClient;

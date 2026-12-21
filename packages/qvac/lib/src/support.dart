@@ -208,16 +208,19 @@ class QvacSupport {
         return say(no, 'On-device AI cannot run in a web browser. Open the app on a phone or computer to use it.');
 
       case QvacOs.android:
-        if (d.isPhysicalDevice == false) {
-          return say(
-            no,
-            'On-device AI runs on real phones only, not on an emulator. Try it on a phone with Android 10 or newer.',
-          );
-        }
         const needs = 'On-device AI needs Android 10 or newer on a 64-bit phone.';
         if (v != null && v < 29) return say(no, '$needs This phone runs Android ${androidName(v)}.');
         if (d.cpu == QvacCpu.arm) return say(no, '$needs This phone is 32-bit.');
         if (d.cpu != QvacCpu.arm64) return say(no, '$needs This device has a different kind of processor.');
+        if (d.isPhysicalDevice == false) {
+          // QVAC's docs name physical phones only. Measured 2026-12-21: the
+          // 0.27.0 worker runs on an arm64 emulator (API 35) and chats, so an
+          // app may opt in, as on the iOS Simulator.
+          return say(
+            QvacSupportLevel.untested,
+            'On-device AI is untested on an Android emulator. QVAC supports real phones: try it on one with Android 10 or newer.',
+          );
+        }
         if (v == null || d.isPhysicalDevice == null) {
           return say(
             QvacSupportLevel.untested,

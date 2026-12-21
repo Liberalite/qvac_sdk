@@ -103,7 +103,8 @@ class QvacSdkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     private fun start(call: MethodCall, result: MethodChannel.Result) {
-        refusal()?.let { (code, message) -> return result.error(code, message, deviceFacts()) }
+        val allowEmulator = call.argument<Boolean>("allowSimulator") ?: false
+        refusal(allowEmulator)?.let { (code, message) -> return result.error(code, message, deviceFacts()) }
         if (session != null || starting) {
             return result.error(
                 "ALREADY_RUNNING",
@@ -206,11 +207,13 @@ class QvacSdkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     // before any QVAC or Bare Kit class is touched (they are built for API 29 and
     // arm64 only). Dart words it again from [deviceFacts] with QvacSupport, so the
     // sentence people read has one source; these are its fallback.
-    private fun refusal(): Pair<String, String>? {
+    // [allowEmulator]: the app opted in to an emulator, where QVAC is untested
+    // (Dart's connectQvac(allowUntested: true) sends it as allowSimulator).
+    private fun refusal(allowEmulator: Boolean): Pair<String, String>? {
         val needs = "On-device AI needs Android 10 or newer on a 64-bit phone."
-        if (isEmulator()) {
+        if (isEmulator() && !allowEmulator) {
             return "UNSUPPORTED_DEVICE" to
-                "On-device AI runs on real phones only, not on an emulator. Try it on a phone with Android 10 or newer."
+                "On-device AI is untested on an Android emulator. QVAC supports real phones: try it on one with Android 10 or newer."
         }
         if (Build.VERSION.SDK_INT < 29) {
             return "UNSUPPORTED_DEVICE" to "$needs This phone runs Android ${Build.VERSION.RELEASE}."

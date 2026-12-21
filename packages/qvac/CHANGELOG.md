@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- `QvacSupport`: an arm64 Android emulator is untested, no longer unsupported, so an app can opt in with `allowUntested: true`, as on the iOS Simulator. QVAC's docs name real phones only; measured on 2026-12-21, the 0.27.0 worker starts and chats on an arm64 emulator (API 35). x86_64 emulators stay unsupported.
+
 ## 0.1.0
 
 First release on pub.dev. Speaks QVAC SDK 0.27.0.

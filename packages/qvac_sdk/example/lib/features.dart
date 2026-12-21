@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qvac_sdk/qvac_sdk.dart';
 
 import 'files_stub.dart' if (dart.library.io) 'files_io.dart';

@@ -2,7 +2,7 @@ name: qvac_sdk_android
 description: >-
   The Android implementation of qvac_sdk, the unofficial Flutter SDK for
   Tether's QVAC local AI: runs the QVAC worker in the app on Bare Kit.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Liberalite/qvac_sdk/tree/main/packages/qvac_sdk_android
 issue_tracker: https://github.com/Liberalite/qvac_sdk/issues
 topics:
@@ -25,7 +25,7 @@ dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
-  qvac: 0.1.0
+  qvac: ^0.1.1
 
 flutter:
   plugin:

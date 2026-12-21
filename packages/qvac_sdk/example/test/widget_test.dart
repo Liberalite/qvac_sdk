@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qvac_sdk/qvac_sdk.dart';
 import 'package:qvac_sdk_example/main.dart';

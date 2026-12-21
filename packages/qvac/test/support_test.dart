@@ -88,7 +88,7 @@ void main() {
       ),
       'Android emulator, arm64 image on Apple silicon': (
         const QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm64, osVersion: '35', isPhysicalDevice: false),
-        QvacSupportLevel.unsupported,
+        QvacSupportLevel.untested,
       ),
       'Android emulator, x86_64 image': (
         const QvacDevice(os: QvacOs.android, cpu: QvacCpu.x64, osVersion: '34', isPhysicalDevice: false),
@@ -174,7 +174,7 @@ void main() {
         ),
         'emulator': (
           const QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm64, osVersion: '35', isPhysicalDevice: false),
-          'On-device AI runs on real phones only, not on an emulator. Try it on a phone with Android 10 or newer.',
+          'On-device AI is untested on an Android emulator. QVAC supports real phones: try it on one with Android 10 or newer.',
         ),
         'Android 14 phone': (
           const QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm64, osVersion: '34', isPhysicalDevice: true),
