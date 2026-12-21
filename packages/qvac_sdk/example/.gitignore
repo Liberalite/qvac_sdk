@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Made by `dart run qvac:install_web_runtime web/qvac`: Tether's browser worker and
+# engine (43 MB). Never committed, never published.
+/web/qvac/

@@ -61,7 +61,8 @@ final class OnDeviceConnection extends QvacConnection {
 
 /// A server the app chose explicitly. Prompts, audio and documents go to
 /// that machine, so this is never picked for the app: QVAC's own promise is
-/// that no data leaves the device. A browser has no other route.
+/// that no data leaves the device. In a browser, [connectQvac] runs chat
+/// models in the tab; other features need a server there.
 ///
 /// No request is made until the first call.
 ServerConnection connectQvacServer(Uri server, {String? apiKey}) =>

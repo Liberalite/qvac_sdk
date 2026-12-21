@@ -9,6 +9,9 @@
   `dart run qvac:install_web_runtime` copies the worker and its engine into a
   web app (two package imports pointed at the copies, since Dart has no JS
   bundler). A Chrome test covers a missing worker script.
+- `connectQvac()` in a Flutter web app starts that worker: in a Flutter web
+  build in Chromium it connected in 210 ms on WebGPU and Qwen3 0.6B chatted
+  at 73 tokens per second. `QvacSupport` calls a browser documented for chat.
 - Android: QVAC ran on Android for the first time here, on an arm64
   emulator (Android 15, API 35, `llm` runtime, QVAC 0.27.0): the worker
   starts in the app in 380 to 597 ms, answers, stops with exit code 0, and
