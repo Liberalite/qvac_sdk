@@ -22,8 +22,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
-  qvac: ^0.1.0
-  qvac_sdk_android: ^0.1.0
+  qvac: ^0.1.1
+  qvac_sdk_android: ^0.1.1
   qvac_sdk_desktop: ^0.1.0
   qvac_sdk_ios: ^0.1.0
   qvac_sdk_platform_interface: ^0.1.0

@@ -95,7 +95,7 @@ The app keeps Flutter's minimum, Android 7 (API 24), so every phone installs it.
 |---|---|---|
 | API 29 (Android 10) or later | Android 7 to 9 | not supported (the reason) |
 | a 64-bit ARM process (`Process.is64Bit()`, `arm64-v8a` in `SUPPORTED_64_BIT_ABIS`) | 32-bit phones, x86_64 | not supported (the reason) |
-| a physical phone (`Build.HARDWARE` not goldfish, ranchu or vbox86; fingerprint not `generic`) | emulators | not supported (the reason) |
+| a physical phone (`Build.HARDWARE` not goldfish, ranchu or vbox86; fingerprint not `generic`) | emulators | untested: starts only with `allowUntested: true` (QVAC's docs name real phones; measured 2026-12-21 on an arm64 emulator (Android 15, API 35) with the `llm` runtime: the worker started in the app in 380 to 597 ms, answered and stopped with exit code 0, and Qwen3 0.6B chatted at 121 to 206 tokens per second) |
 | no earlier worker in this process died before its cleanup | a crash in the same app session | the worker's error (`WORKER_UNCLEAN`) until the app restarts |
 
 What an app carries (measured 2026-12-09 from `flutter build apk --release --target-platform android-arm64` of the example):

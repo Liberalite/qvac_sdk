@@ -259,9 +259,9 @@ void main() {
         const QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm, osVersion: '31', isPhysicalDevice: true),
         'On-device AI needs Android 10 or newer on a 64-bit phone. This phone is 32-bit.',
       ),
-      'an emulator': (
+      'an emulator, unless the app opts in': (
         const QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm64, osVersion: '35', isPhysicalDevice: false),
-        'On-device AI runs on real phones only, not on an emulator. Try it on a phone with Android 10 or newer.',
+        'On-device AI is untested on an Android emulator. QVAC supports real phones: try it on one with Android 10 or newer.',
       ),
     };
     for (final MapEntry(key: name, value: (device, words)) in unsupported.entries) {
@@ -273,6 +273,13 @@ void main() {
         expect(fake.calls, isEmpty);
       });
     }
+
+    test('on an emulator the worker starts when the app opts in, and the plugin is told', () async {
+      const emulator = QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm64, osVersion: '35', isPhysicalDevice: false);
+      final c = await connectQvac(device: emulator, allowUntested: true);
+      expect(fake.calls.first.arguments, containsPair('allowSimulator', true));
+      await c.close();
+    });
   });
 
   group('on iOS', () {

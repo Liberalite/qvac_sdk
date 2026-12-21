@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- On an emulator the plugin starts the worker when the app opts in (`connectQvac(allowUntested: true)` sends it), and refuses otherwise, as before. Measured on an arm64 emulator (Android 15, API 35) with QVAC 0.27.0: the worker starts in 380 to 597 ms and Qwen3 0.6B chats at 121 to 206 tokens per second.
+
 ## 0.1.0
 
 First release, split out of `qvac_sdk` 0.1.0; the Kotlin plugin is unchanged.

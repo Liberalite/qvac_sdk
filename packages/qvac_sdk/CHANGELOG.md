@@ -5,6 +5,7 @@
 - The screens are built on Flutter's `material_ui` package instead of `package:flutter/material.dart`, which Flutter 3.50 deprecates and whose new apps already use `material_ui`. In such an app 0.1.0's screens showed Material's default purple instead of the app's colours; now they follow the app's theme. Apps still on `package:flutter/material.dart` move with Flutter's own fix: `dart fix --apply --code=migrate_design_widgets`.
 - Needs Flutter 3.47 or newer and Dart 3.13 or newer (`material_ui` 1.14 needs them).
 - Tested on Flutter 3.47.9 and 3.50.0: analysis clean, every test passes.
+- `connectQvac(allowUntested: true)` also starts the worker on an arm64 Android emulator (with `qvac` 0.1.1 and `qvac_sdk_android` 0.1.1); without it an emulator is told it is untested.
 
 ## 0.1.0
 

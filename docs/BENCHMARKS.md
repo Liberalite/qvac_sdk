@@ -160,6 +160,7 @@ Why a 17-frame clip smears was not measured. Tether's example says Turbo was tra
 | The new screen in the sandboxed app with Tether's example prompt, random seed | 49 frames, 640 x 352, in 837 s (VAE decode 822 s); a cup is visible, covered in blotches |
 | The live test again ("A white porcelain cup on a wooden table…", seed 42), 17:53 to 18:07 | 830 s (VAE decode 816 s); the clip is the same as at 14:48: a cup you can recognise, with odd textures and patches |
 | In all, at Tether's quick size (640 x 352, 49 frames) | 4 of the 5 prompt and seed pairs tried came out broken into blocks; the fifth is rough. The same inputs give the same clip, byte for byte. Tether trains this model at 1280 x 704 and 121 frames, its example's own default; that size was not run (its VAE decode alone would take far longer, not measured) |
+| Tether's trained size, measured 2026-12-21 10:21 to 12:38 (UTC+2) on QVAC 0.27.0: 1280 x 704, 121 frames at 24 fps, Tether's example prompt and load, seed 42 | 8,230 s in all: text 1.3 s, denoise 259 s, VAE decode 7,952 s; AVI 15.7 MB, 121 frames. The cup, saucer, pouring and steam are clear and steady from the first frame to the last; the background shows a block pattern. ffmpeg blur 8.60. At this size the clip is usable, at the quick size it is not |
 | Downloading `UMT5_XXL_FP16` | 11,366,399,385 bytes in 1,589 s (about 7.2 MB/s) |
 
 ## The server route

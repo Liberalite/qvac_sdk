@@ -31,7 +31,11 @@ Each picture is the macOS example app showing a result the QVAC worker made on a
 | [<img src="docs/images/screen-status.png" width="280" alt="Status screen: device, capabilities, loaded models">](docs/images/screen-status.png) | **Status.** The worker's view of this Mac (QVAC 0.27.0), its 19 capabilities and the 9 models loaded so far, each with the local time it loaded. | | |
 | [<img src="docs/images/screen-device.png" width="280" alt="Device screen: runs QVAC, measured">](docs/images/screen-device.png) | **Device.** What `QvacSupport` says about this Mac: runs QVAC, measured. | | |
 
-Not pictured: **Video**, because one clip takes about 14 minutes and at the screen's quick size most come out broken into blocks ([BENCHMARKS.md](docs/BENCHMARKS.md)); **World**, because ABot World's 13.4 GB of files were not on this Mac. Both screens are in the app.
+Video, at the size Tether trains its Wan 2.2 Turbo model (1280 x 704, 121 frames, about 5 s), made with `package:qvac`'s `video` call on this Mac: one frame of the clip. It took 2 h 17 min on the M5 Max, nearly all of it turning the result into frames. The cup, the pouring and the steam stay clear through the clip; the background shows a block pattern. The video screen uses Tether's quick size instead (640 x 352, 49 frames, about 14 minutes), where most clips come out broken into blocks ([BENCHMARKS.md](docs/BENCHMARKS.md)).
+
+![One frame of a 5-second Wan 2.2 clip made on an M5 Max at 1280 x 704: a white cup on a saucer with steam rising](docs/images/video-full-size-frame.jpg)
+
+Not pictured: **World**, because ABot World's 13.4 GB of files were not on this Mac. Its screen is in the app.
 
 ## Run it yourself on a Mac
 
@@ -107,8 +111,8 @@ dart pub global activate qvac_cli    # the terminal tool
 | macOS, x64 app under Rosetta 2 | **Works**, on the GPU: 125 tok/s, measured here | Works |
 | Intel Mac | Untested: QVAC documents Apple silicon only ([SUPPORT.md](docs/SUPPORT.md#intel-macs)) | Works |
 | Linux, Windows | **The worker starts and answers** on Ubuntu (x64, arm64) and Windows x64, also inside the example app, in CI on every pull request ([SUPPORT.md](docs/SUPPORT.md#ci)). No model run there yet. | Same code as macOS. |
-| Android 10+, arm64 phone | **Built, not yet run on a phone:** the worker runs in the app on Bare Kit behind a byte pipe; the arm64 APK builds and carries it ([SUPPORT.md](docs/SUPPORT.md#android)). Older and 32-bit phones and emulators: not supported, with the reason. | Works (HTTP) |
-| iOS 17+, iPhone and iPad | **Built, run on the simulator, not yet on an iPhone:** the worker runs in the app on Bare Kit (JavaScriptCore, so a free Apple account can sign) behind the same byte pipe; the signed device build carries it ([SUPPORT.md](docs/SUPPORT.md#ios)). iOS 15 and 16: not supported, with the reason. | Works (HTTP) |
+| Android 10+, arm64 phone | **Runs on an arm64 emulator, not yet on a phone:** the worker runs in the app on Bare Kit behind a byte pipe; measured 2026-12-21 on an arm64 emulator (Android 15, API 35) with the `llm` runtime: the worker started in the app in 380 to 597 ms, answered and stopped with exit code 0, and Qwen3 0.6B chatted at 121 to 206 tokens per second ([SUPPORT.md](docs/SUPPORT.md#android)). QVAC names real phones only, so an emulator runs it only when the app opts in (`allowUntested: true`). Older and 32-bit phones and x86_64 emulators: not supported, with the reason. | Works (HTTP) |
+| iOS 17+, iPhone and iPad | **Runs on the simulator, not yet on an iPhone:** the worker runs in the app on Bare Kit (JavaScriptCore, so a free Apple account can sign) behind the same byte pipe; the signed device build carries it; measured 2026-12-21 on an iPhone 17 simulator (iOS 27) with QVAC 0.27.0's `llm` runtime: the worker started in the app in 355 to 358 ms, answered and stopped with exit code 0, and Qwen3 0.6B chatted at 297 tokens per second (first load 15.5 s) ([SUPPORT.md](docs/SUPPORT.md#ios)). iOS 15 and 16: not supported, with the reason. | Works (HTTP) |
 | Web | Not in these packages: a browser has no Bare runtime (QVAC 0.27.0 runs chat models in a browser through its own JS SDK) | Works (HTTP); the example builds for web |
 
 Every OS, version and CPU, each marked measured or from QVAC's docs, is in [docs/SUPPORT.md](docs/SUPPORT.md). `QvacSupport` applies that table at run time. `connectQvac` runs QVAC on the device only: where it cannot run, it throws `QvacNotSupportedException` with the plain reason, and it never switches to a server by itself (owner decision, 2026-12-09: QVAC's promise is that no data leaves the device).
