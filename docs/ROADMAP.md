@@ -10,7 +10,7 @@ Sizes are rough estimates for one engineer, not measurements. Each phase ends wi
 | 1 | Desktop production: macOS, Windows, Linux | Runs on every desktop; real models chat, speak and transcribe in CI on Linux and Windows; Apple notarization is left |
 | 2 | Android | Runs on an arm64 emulator (chat measured); not yet on a real phone |
 | 3 | iOS | Runs on the Simulator on QVAC 0.27.0 (chat measured); not yet on a real iPhone |
-| 4 | Web, inside the browser | Not started: QVAC 0.27.0 runs chat models in a browser from its JS SDK; Dart does not reach it yet |
+| 4 | Web, inside the browser | Chat models run in the tab from Dart (`package:qvac/web.dart`), measured; `qvac_sdk` on the web is next |
 | 5 | 1.0 on pub.dev | 0.1.0 is on pub.dev since 2026-12-19; 1.0 is open |
 
 Phases 2 and 3 build on phase 1; phase 5 waits for 2 and 3 to run on real phones.
@@ -86,7 +86,7 @@ Exit test: an iPhone runs the example app on device, signed with a free Apple ac
 
 ## Phase 4: web, in the browser
 
-From Dart, a web app reaches QVAC only through a server it chooses itself. QVAC 0.27.0 (2026-12-14) added a browser build of its JS SDK: the worker runs as a Dedicated Worker and the LLM engine as WebAssembly, on WebGPU when the browser has an adapter with `shader-f16` and on the CPU otherwise. It covers chat models only (load, completion, batches, the fit check, fine-tuning). This phase is to reach that worker from Dart on the web, behind the same `QvacClient`; nothing here has been built or measured yet.
+From Dart, a web app reaches QVAC only through a server it chooses itself. QVAC 0.27.0 (2026-12-14) added a browser build of its JS SDK: the worker runs as a Dedicated Worker and the LLM engine as WebAssembly, on WebGPU when the browser has an adapter with `shader-f16` and on the CPU otherwise. It covers chat models only (load, completion, batches, the fit check, fine-tuning). **Done (2026-12-21) for `package:qvac`.** That worker speaks the same `bare-rpc` as on desktop, over its postMessage channel (one `Uint8Array` per write, no `bare-stow` framing), so `QvacBrowserWorker` in `package:qvac/web.dart` starts it as a module Dedicated Worker and the same `RpcClient`, `RpcJsonTransport` and `QvacClient` drive it after `__init_config`. The worker imports its engine by package name, which only a JavaScript bundler resolves, so `dart run qvac:install_web_runtime web/qvac` copies it with those two imports pointed at the engine copies beside it (43.0 MB, from the installed runtime; nothing downloaded). Measured 2026-12-21 in Chromium on an M5 Max: WebGPU found, the worker started in 94 to 100 ms, Qwen3 0.6B loaded in 4.0 to 4.2 s and chatted at 44 to 73 tokens per second on the GPU (a page compiled with `dart compile js`, the model served from the same origin). Left: `connectQvac` in `qvac_sdk` on the web, and a live browser test in CI (the CI runners have no WebGPU; the engine would run on the CPU).
 
 ## Phase 5: 1.0 on pub.dev (0.1.0 published 2026-12-19)
 

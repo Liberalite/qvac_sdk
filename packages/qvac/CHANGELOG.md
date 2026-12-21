@@ -2,6 +2,7 @@
 
 ## 0.1.1
 
+- The browser: `package:qvac/web.dart` with `QvacBrowserWorker`, which starts QVAC 0.27.0's browser worker in the tab and speaks the same `bare-rpc` to it, so `QvacClient` chats with a model on WebGPU (or the CPU) from Dart. `dart run qvac:install_web_runtime [folder]` copies the worker and its WebAssembly engine into a web app; `example/web` is a page that uses them. Measured in Chromium on an M5 Max: worker 94 ms, Qwen3 0.6B loaded in 4.0 s and chatted at 73 tokens per second. QVAC's browser build has chat models only.
 - `QvacSupport`: an arm64 Android emulator is untested, no longer unsupported, so an app can opt in with `allowUntested: true`, as on the iOS Simulator. QVAC's docs name real phones only; measured on 2026-12-21, the 0.27.0 worker starts and chats on an arm64 emulator (API 35). x86_64 emulators stay unsupported.
 
 ## 0.1.0

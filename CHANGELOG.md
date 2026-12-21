@@ -2,6 +2,13 @@
 
 ## qvac_sdk 0.1.1, qvac 0.1.1, qvac_sdk_android 0.1.1
 
+- The browser (roadmap phase 4): `package:qvac/web.dart` runs QVAC 0.27.0's
+  browser worker in the tab with the same bare-rpc client, so a Dart web page
+  chats with a local model on WebGPU: in Chromium on an M5 Max the worker
+  started in 94 ms and Qwen3 0.6B chatted at 44 to 73 tokens per second.
+  `dart run qvac:install_web_runtime` copies the worker and its engine into a
+  web app (two package imports pointed at the copies, since Dart has no JS
+  bundler). A Chrome test covers a missing worker script.
 - Android: QVAC ran on Android for the first time here, on an arm64
   emulator (Android 15, API 35, `llm` runtime, QVAC 0.27.0): the worker
   starts in the app in 380 to 597 ms, answers, stops with exit code 0, and
