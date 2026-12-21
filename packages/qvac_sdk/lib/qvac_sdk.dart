@@ -5,7 +5,8 @@
 ///   and iPads through [QvacMobileWorker]). Where QVAC cannot run it throws
 ///   [QvacNotSupportedException] with the reason; it never switches to a
 ///   server. [connectQvacServer] is the app's explicit opt-in to a
-///   `qvac serve --openai` server, and the web's only route.
+///   `qvac serve --openai` server. In a browser, [connectQvac] runs chat
+///   models in the tab, on QVAC's browser worker.
 /// - Controllers hold UI state for each feature: [QvacChatController],
 ///   [QvacVoiceInController] (speech to text), [QvacVoiceOutController]
 ///   (text to speech) and [QvacSearchController] (search by meaning) on

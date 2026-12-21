@@ -1,7 +1,7 @@
 # qvac_sdk
 
 **Run [QVAC](https://qvac.tether.io/) local AI from Dart and Flutter.**
-On the device (desktop, and Android 10+ phones) the app talks to the QVAC worker directly, with no Node.js and no HTTP server, and nothing leaves the device. Where QVAC cannot run, `connectQvac` says so with the plain reason. A `qvac serve` server is only ever the app's explicit choice (`connectQvacServer`), and the web's only route.
+On the device (desktop, Android 10+ phones, iPhones, and chat models inside a browser tab) the app talks to the QVAC worker directly, with no Node.js and no HTTP server, and nothing leaves the device. Where QVAC cannot run, `connectQvac` says so with the plain reason. A `qvac serve` server is only ever the app's explicit choice (`connectQvacServer`).
 
 > Unofficial and community-built. Not made or endorsed by Tether. Preview quality: APIs will change.
 
@@ -113,7 +113,7 @@ dart pub global activate qvac_cli    # the terminal tool
 | Linux, Windows | **The worker starts and answers** on Ubuntu (x64, arm64) and Windows x64, also inside the example app, in CI on every pull request ([SUPPORT.md](docs/SUPPORT.md#ci)). No model run there yet. | Same code as macOS. |
 | Android 10+, arm64 phone | **Runs on an arm64 emulator, not yet on a phone:** the worker runs in the app on Bare Kit behind a byte pipe; measured 2026-12-21 on an arm64 emulator (Android 15, API 35) with the `llm` runtime: the worker started in the app in 380 to 597 ms, answered and stopped with exit code 0, and Qwen3 0.6B chatted at 121 to 206 tokens per second ([SUPPORT.md](docs/SUPPORT.md#android)). QVAC names real phones only, so an emulator runs it only when the app opts in (`allowUntested: true`). Older and 32-bit phones and x86_64 emulators: not supported, with the reason. | Works (HTTP) |
 | iOS 17+, iPhone and iPad | **Runs on the simulator, not yet on an iPhone:** the worker runs in the app on Bare Kit (JavaScriptCore, so a free Apple account can sign) behind the same byte pipe; the signed device build carries it; measured 2026-12-21 on an iPhone 17 simulator (iOS 27) with QVAC 0.27.0's `llm` runtime: the worker started in the app in 355 to 358 ms, answered and stopped with exit code 0, and Qwen3 0.6B chatted at 297 tokens per second (first load 15.5 s) ([SUPPORT.md](docs/SUPPORT.md#ios)). iOS 15 and 16: not supported, with the reason. | Works (HTTP) |
-| Web, in the browser tab | **Works for chat models, from `package:qvac/web.dart`:** `QvacBrowserWorker` starts QVAC 0.27.0's browser worker (llama.cpp as WebAssembly, on WebGPU or the CPU) and the same `QvacClient` drives it; measured 2026-12-21 in Chromium on an M5 Max: WebGPU found, the worker started in 94 to 100 ms, Qwen3 0.6B loaded in 4.0 to 4.2 s and chatted at 44 to 73 tokens per second on the GPU. QVAC's browser build has chat models only. `qvac_sdk`'s `connectQvac` does not use it yet. | Works (HTTP); the example builds for web |
+| Web, in the browser tab | **Works for chat models, from `package:qvac/web.dart`:** `QvacBrowserWorker` starts QVAC 0.27.0's browser worker (llama.cpp as WebAssembly, on WebGPU or the CPU) and the same `QvacClient` drives it; measured 2026-12-21 in Chromium on an M5 Max: WebGPU found, the worker started in 94 to 100 ms, Qwen3 0.6B loaded in 4.0 to 4.2 s and chatted at 44 to 73 tokens per second on the GPU. QVAC's browser build has chat models only. In a Flutter web app `connectQvac()` starts it; measured 2026-12-21 in a Flutter web build in Chromium on an M5 Max: `connectQvac()` connected in 210 ms on WebGPU and Qwen3 0.6B chatted at 73 tokens per second. | Works (HTTP); the example builds for web |
 
 Every OS, version and CPU, each marked measured or from QVAC's docs, is in [docs/SUPPORT.md](docs/SUPPORT.md). `QvacSupport` applies that table at run time. `connectQvac` runs QVAC on the device only: where it cannot run, it throws `QvacNotSupportedException` with the plain reason, and it never switches to a server by itself (owner decision, 2026-12-09: QVAC's promise is that no data leaves the device).
 
@@ -247,7 +247,7 @@ Runnable examples are in [`packages/qvac/example`](packages/qvac/example): `qvac
 
 ### A QVAC server, only by explicit choice
 
-Prompts go to that machine, so qvac_sdk never picks this route for you. It is the web's only route.
+Prompts go to that machine, so qvac_sdk never picks this route for you. In a browser it is the route for features other than chat.
 
 ```dart
 import 'package:qvac/qvac.dart';

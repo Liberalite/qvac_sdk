@@ -7,7 +7,8 @@ Unofficial Flutter SDK for [QVAC](https://qvac.tether.io/), Tether's local AI: t
 Needs Flutter 3.47 or newer. The screens use Flutter's [`material_ui`](https://pub.dev/packages/material_ui), as new Flutter apps do; an app still on `package:flutter/material.dart` moves over with `dart fix --apply --code=migrate_design_widgets`, or its colours will not reach these screens.
 
 - `connectQvac()` checks this device with `QvacSupport` and runs the QVAC worker here when QVAC is measured or documented to run (macOS, Windows, Linux, Android 10+ arm64 phones, iOS 17+ iPhones and iPads). Anywhere else it throws `QvacNotSupportedException` with the plain reason: it never sends anything to a server by itself. `startOnDevice()` does the same for chat.
-- `connectQvacServer(url)` is the explicit opt-in to a `qvac serve --openai` server (prompts leave the device), and the web's only route.
+- `connectQvacServer(url)` is the explicit opt-in to a `qvac serve --openai` server (prompts leave the device).
+- In a Flutter web app, `connectQvac()` runs chat models inside the browser tab, on QVAC 0.27.0's browser worker (WebGPU, or the CPU). Copy the worker into the app once with `dart run qvac:install_web_runtime web/qvac` (from package `qvac`); other features need a server there.
 - A controller per feature keeps its state for your widgets, and a ready-made Material 3 screen shows it:
 
 | Feature | Controller | Screen | Route |

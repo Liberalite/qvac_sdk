@@ -205,7 +205,12 @@ class QvacSupport {
 
     switch (d.os) {
       case QvacOs.web:
-        return say(no, 'On-device AI cannot run in a web browser. Open the app on a phone or computer to use it.');
+        // QVAC 0.27.0's browser build: chat models (llama.cpp as WebAssembly,
+        // WebGPU or the CPU), through package:qvac/web.dart.
+        return say(
+          QvacSupportLevel.documented,
+          'On-device AI runs in this browser for chat models: QVAC runs them inside the tab, on the graphics chip when the browser allows it.',
+        );
 
       case QvacOs.android:
         const needs = 'On-device AI needs Android 10 or newer on a 64-bit phone.';

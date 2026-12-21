@@ -35,6 +35,16 @@ Future<OnDeviceConnection> connectQvac({
   QvacDevice? device,
 }) async {
   final here = device ?? currentDevice;
+  if (here.os == QvacOs.web) {
+    // The browser worker comes with the web build of the app, not this one.
+    throw QvacNotSupportedException(
+      QvacSupport(
+        level: QvacSupportLevel.unsupported,
+        reason: 'On-device AI in a browser needs the web build of this app.',
+        device: here,
+      ),
+    );
+  }
   final support = QvacSupport.check(here);
   if (!support.allows(allowUntested: allowUntested)) throw QvacNotSupportedException(support);
   if (here.os == QvacOs.android || here.os == QvacOs.ios) {

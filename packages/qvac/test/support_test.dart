@@ -9,7 +9,7 @@ const _gb = 1024 * 1024 * 1024;
 void main() {
   group('check', () {
     final cases = <String, (QvacDevice, QvacSupportLevel)>{
-      'web': (const QvacDevice.web(), QvacSupportLevel.unsupported),
+      'web': (const QvacDevice.web(), QvacSupportLevel.documented),
       'macOS 26 on Apple silicon (measured here)': (
         const QvacDevice(os: QvacOs.macos, cpu: QvacCpu.arm64, osVersion: '26.7.3', ramBytes: 128 * _gb),
         QvacSupportLevel.measured,
@@ -206,7 +206,7 @@ void main() {
         ),
         'web': (
           const QvacDevice.web(),
-          'On-device AI cannot run in a web browser. Open the app on a phone or computer to use it.',
+          'On-device AI runs in this browser for chat models: QVAC runs them inside the tab, on the graphics chip when the browser allows it.',
         ),
         'macOS 12': (
           const QvacDevice(os: QvacOs.macos, cpu: QvacCpu.arm64, osVersion: '12.7'),
@@ -261,7 +261,9 @@ void main() {
     });
 
     test('allowUntested never opens an unsupported device', () {
-      final s = QvacSupport.check(const QvacDevice.web());
+      final s = QvacSupport.check(
+        const QvacDevice(os: QvacOs.android, cpu: QvacCpu.arm64, osVersion: '28', isPhysicalDevice: true),
+      );
       expect(s.allows(allowUntested: true), isFalse);
     });
   });

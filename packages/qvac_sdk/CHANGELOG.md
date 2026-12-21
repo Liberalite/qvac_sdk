@@ -2,6 +2,7 @@
 
 ## 0.1.1
 
+- The web: in a Flutter web app `connectQvac()` starts QVAC 0.27.0's browser worker in the tab (chat models, WebGPU or the CPU) from `web/qvac`, which `dart run qvac:install_web_runtime web/qvac` fills once. Measured in Chromium on an M5 Max: connected in 210 ms on WebGPU, Qwen3 0.6B at 73 tokens per second. Other features fail there with the worker's own plain error.
 - The screens are built on Flutter's `material_ui` package instead of `package:flutter/material.dart`, which Flutter 3.50 deprecates and whose new apps already use `material_ui`. In such an app 0.1.0's screens showed Material's default purple instead of the app's colours; now they follow the app's theme. Apps still on `package:flutter/material.dart` move with Flutter's own fix: `dart fix --apply --code=migrate_design_widgets`.
 - Needs Flutter 3.47 or newer and Dart 3.13 or newer (`material_ui` 1.14 needs them).
 - Tested on Flutter 3.47.9 and 3.50.0: analysis clean, every test passes.
